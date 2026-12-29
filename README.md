@@ -32,7 +32,7 @@ GitHub Pages and installable as a PWA.
 
 ## Prerequisites
 
-- Node.js ≥ 18
+- Node.js ≥ 22 (CI uses Node 24)
 - npm ≥ 9
 - A Supabase project (free tier) — see [Environment Variables](#environment-variables)
 
@@ -40,7 +40,7 @@ GitHub Pages and installable as a PWA.
 
 ```bash
 # 1. Install dependencies
-npm install
+npm ci
 
 # 2. Configure environment variables
 cp .env.example .env
@@ -59,11 +59,14 @@ The app runs at `http://localhost:5173`.
 | `npm run dev`           | Start the Vite dev server                        |
 | `npm run build`         | Type-check and build for production (`dist/`)    |
 | `npm run preview`       | Preview the production build locally             |
-| `npm run lint`          | Run ESLint                                       |
+| `npm run lint`          | Lint frontend and Node configuration with ESLint |
 | `npm run lint:fix`      | Run ESLint with auto-fix                         |
 | `npm run format`        | Format the codebase with Prettier                |
 | `npm run format:check`  | Check formatting without writing changes         |
-| `npm run type-check`    | Run the TypeScript compiler in `--noEmit` mode   |
+| `npm run type-check`    | Check frontend and Node config without emitting |
+| `npm test`              | Run offline regression tests                    |
+| `npm run lint:backend`  | Lint Supabase Edge Functions (Deno required)     |
+| `npm run type-check:backend` | Check Edge Functions (Deno required)       |
 
 ## Environment Variables
 
@@ -165,12 +168,9 @@ to GitHub Pages on every push to `main`. Before your first deploy:
    below and complete it first, since the frontend cannot function
    without it.
 
-> No `package-lock.json` is committed yet, so the workflow currently
-> runs `npm install` instead of `npm ci`. Generating and committing a
-> real lockfile (`npm install` on a machine with npm registry access,
-> then commit the resulting `package-lock.json`) is recommended so
-> builds become reproducible and the workflow can be switched back to
-> `npm ci` + dependency caching.
+> The lockfile is committed, and CI uses `npm ci`, lint, type-check,
+> unit tests, and a production build before publishing. Backend checks
+> run separately in Deno; the frontend build does not validate the deployed backend.
 
 ## Deployment (Supabase Backend)
 
@@ -187,7 +187,8 @@ manually with the Supabase CLI:
    supabase db push
    ```
    This applies `supabase/migrations/0002_task9_auth_rbac_audit.sql`
-   through `0007_task10d_live_darshan_katha.sql` — creating all tables,
+   through `0008_task12d_function_execute_lockdown.sql` — creating tables,
+   restricting sensitive RPC execution,
    enabling Row Level Security with no permissive policies for
    `anon`/`authenticated` (deny-by-default; every read/write goes
    through the Edge Functions below using the service-role key), and

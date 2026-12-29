@@ -16,7 +16,7 @@ import { escapePostgrestFilterValue } from '../_shared/validation.ts';
  *   - Supreme Administrator: full record.
  *   - Every other role: no access at all (403).
  */
-Deno.serve(async (req) => {
+Deno.serve((req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 

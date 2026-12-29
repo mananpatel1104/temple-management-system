@@ -90,6 +90,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Context providers intentionally co-locate their consumer hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {

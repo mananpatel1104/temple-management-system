@@ -5,17 +5,20 @@
   "description": "Shree Swaminarayan Mandir (Vadtal) Temple Management Progressive Web Application",
   "type": "module",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run type-check && vite build",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint . --ext ts,tsx --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,md,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,md,json}\"",
-    "type-check": "tsc -b --noEmit"
+    "type-check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "node --test tests/unit/*.test.mjs",
+    "lint:backend": "deno lint supabase/functions",
+    "type-check:backend": "deno check --node-modules-dir=none --no-lock supabase/functions/*/index.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

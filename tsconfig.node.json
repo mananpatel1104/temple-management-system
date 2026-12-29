@@ -7,10 +7,9 @@
     "moduleResolution": "Bundler",
     "allowSyntheticDefaultImports": true,
     "strict": true,
-    "composite": true,
-    "noEmit": false,
+    "noEmit": true,
     "isolatedModules": true,
     "moduleDetection": "force"
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "tailwind.config.ts"]
 }

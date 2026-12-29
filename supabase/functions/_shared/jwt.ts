@@ -43,7 +43,8 @@ function base64UrlEncode(bytes: Uint8Array): string {
   return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function base64UrlDecode(value: string): Uint8Array {
+// Let TypeScript infer the concrete ArrayBuffer-backed byte array for Web Crypto.
+function base64UrlDecode(value: string) {
   const padded = value.replace(/-/g, '+').replace(/_/g, '/');
   const withPadding = padded + '='.repeat((4 - (padded.length % 4)) % 4);
   const binary = atob(withPadding);
@@ -127,5 +128,5 @@ export async function resolveSession(
   const header = req.headers.get('Authorization') ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(header);
   if (!match) return null;
-  return verifySessionToken(match[1]!);
+  return await verifySessionToken(match[1]!);
 }

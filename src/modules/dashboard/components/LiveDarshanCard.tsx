@@ -52,7 +52,6 @@ export function LiveDarshanCard({ status: statusProp }: LiveDarshanCardProps) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusProp, isOffline, editorSession?.sessionToken]);
 
   const status = statusProp ?? fetched;

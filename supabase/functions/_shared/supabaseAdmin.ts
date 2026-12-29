@@ -1,3 +1,5 @@
+// Preserve the pinned, explicit Supabase Edge runtime dependency.
+// deno-lint-ignore no-import-prefix
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 /**

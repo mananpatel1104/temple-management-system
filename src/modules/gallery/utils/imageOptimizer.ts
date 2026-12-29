@@ -104,8 +104,8 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number)
     try {
       const dataUrl = canvas.toDataURL(type, quality);
       const [meta, base64] = dataUrl.split(',');
-      const mimeMatch = /data:(.*?);base64/.exec(meta);
-      if (!mimeMatch || !base64) {
+      const mimeMatch = meta ? /data:(.*?);base64/.exec(meta) : null;
+      if (!mimeMatch?.[1] || !base64) {
         resolve(null);
         return;
       }
@@ -130,7 +130,7 @@ function hasTransparency(ctx: CanvasRenderingContext2D, width: number, height: n
   try {
     const { data } = ctx.getImageData(0, 0, width, height);
     for (let i = 3; i < data.length; i += 4) {
-      if (data[i] < 255) return true;
+      if ((data[i] ?? 0) < 255) return true;
     }
     return false;
   } catch {

@@ -60,7 +60,6 @@ export function AnnouncementsSection({ announcements: announcementsProp }: Annou
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [announcementsProp, editorSession?.sessionToken]);
 
   const announcements = announcementsProp ?? fetched;
