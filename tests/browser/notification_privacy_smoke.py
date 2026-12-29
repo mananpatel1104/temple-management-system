@@ -92,7 +92,8 @@ with sync_playwright() as p:
     context.set_offline(True)
     page.goto(URL + "more", wait_until="domcontentloaded")
     page.get_by_role("button", name="Logout", exact=True).click()
-    expect(page.get_by_role("button", name="Already a member? Recover using an activation code.")).to_be_visible(timeout=15000)
+    expect(page).to_have_url(URL + "home", timeout=15000)
+    expect(page.get_by_role("button", name="Membership", exact=True)).to_be_visible(timeout=15000)
     assert page.evaluate("localStorage.getItem('ssm.notifications.vault.v1')") is None
     assert page.evaluate("localStorage.getItem('ssm.member')") is None
     print("PASS: chromium online save, legacy purge, offline reload, wrong passphrase rejection, correct unlock, read-only, lock, delete and logout.")

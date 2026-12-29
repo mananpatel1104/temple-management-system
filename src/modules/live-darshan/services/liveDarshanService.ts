@@ -1,5 +1,4 @@
-import { ApiError, functionsClient } from '@shared/lib/functionsClient';
-import { cacheLiveDarshanMetadata, getCachedLiveDarshanMetadata } from '@offline/cacheStrategies';
+import { functionsClient } from '@shared/lib/functionsClient';
 import type {
   ConfigureStreamInput,
   CreateArchiveEntryInput,
@@ -14,10 +13,6 @@ import type {
  * (SDD 4.5). See `supabase/functions/live-darshan/index.ts` header for
  * the full public-vs-restricted read model this mirrors.
  */
-function isNetworkFailure(error: unknown): boolean {
-  return error instanceof ApiError && error.errorCode === 'NETWORK';
-}
-
 export const liveDarshanService = {
   /**
    * FR-LIVE-001/002/003/005/006/007. Callers are expected to only
@@ -29,22 +24,11 @@ export const liveDarshanService = {
     return functionsClient.post<LiveStatusResult>('live-darshan', { action: 'getStatus' }, sessionToken);
   },
 
-  /** FR-LIVE-010/011. Public read, cached opportunistically (SRS 10.8 restricts *playback*, not this listing). */
-  async listArchive(params: { limit?: number; offset?: number } = {}): Promise<KathaArchiveListResult> {
-    const cacheKey = `archive:${params.limit ?? 50}:${params.offset ?? 0}`;
-    try {
-      const result = await functionsClient.post<KathaArchiveListResult>('live-darshan', {
-        action: 'listArchive',
-        ...params,
-      });
-      void cacheLiveDarshanMetadata(cacheKey, result);
-      return result;
-    } catch (error) {
-      if (!isNetworkFailure(error)) throw error;
-      const cached = await getCachedLiveDarshanMetadata<KathaArchiveListResult>(cacheKey);
-      if (!cached) throw error;
-      return cached;
-    }
+  /** Unclassified legacy recordings are private and online-only. */
+  async listArchive(sessionToken: string, params: { limit?: number; offset?: number } = {}): Promise<KathaArchiveListResult> {
+    return functionsClient.post<KathaArchiveListResult>('live-darshan', {
+      action: 'listArchive', ...params,
+    }, sessionToken);
   },
 
   /** FR-LIVE-008/009 — restricted read; requires a permitted editor session. */

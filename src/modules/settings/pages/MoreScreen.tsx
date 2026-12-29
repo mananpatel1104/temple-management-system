@@ -7,7 +7,7 @@ import { APP_CONFIG } from '@config/app.config';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { authService } from '@modules/auth/services/authService';
 import { PinDialog } from '@shared/components/pin-dialog/PinDialog';
-import { EDITOR_LOGIN_PATH, MEMBER_MANAGEMENT_PATH, AUDIT_LOG_PATH } from '@app/router/routes.config';
+import { EDITOR_LOGIN_PATH, MEMBER_MANAGEMENT_PATH, AUDIT_LOG_PATH, REGISTRATION_PATH, HOME_PATH } from '@app/router/routes.config';
 import { ROLE_LABELS } from '@modules/roles-permissions/config/roleLabels.config';
 import { ApiError } from '@shared/lib/functionsClient';
 
@@ -89,7 +89,15 @@ export function MoreScreen() {
         )}
 
         <div className="flex flex-col gap-2">
-          {!isEditorMode ? (
+          {!member ? (
+            <>
+              <p className="text-app-sm text-text-secondary">{t('settings.guestHint')}</p>
+              <button type="button" onClick={() => navigate(REGISTRATION_PATH)}
+                className="w-full rounded-card border border-saffron/40 px-4 py-3 text-left text-app-base font-semibold text-text-primary">
+                {t('settings.membership')}
+              </button>
+            </>
+          ) : !isEditorMode ? (
             <button
               type="button"
               onClick={() => navigate(EDITOR_LOGIN_PATH)}
@@ -136,13 +144,13 @@ export function MoreScreen() {
             </button>
           )}
 
-          <button
+          {member && <button
             type="button"
-            onClick={logout}
+            onClick={() => { logout(); navigate(HOME_PATH, { replace: true }); }}
             className="w-full rounded-card border border-danger px-4 py-3 text-left text-app-base font-semibold text-danger"
           >
             {t('settings.logout')}
-          </button>
+          </button>}
         </div>
       </div>
 

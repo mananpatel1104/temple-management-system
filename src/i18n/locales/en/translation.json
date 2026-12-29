@@ -47,7 +47,9 @@
     "appearance": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "Use device setting"
+    "themeSystem": "Use device setting",
+    "membership": "Membership",
+    "guestHint": "You are browsing as a guest. Public spiritual content is available without registration."
   },
   "registration": {
     "title": "Welcome, Devotee",
@@ -61,7 +63,8 @@
     "errors": {
       "nameRequired": "Please enter your name.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "continueAsGuest": "Continue as guest"
   },
   "auth": {
     "editorLoginTitle": "Editor Login",
@@ -403,7 +406,8 @@
       "notConfigured": "Live Stream has not been configured yet.",
       "unableToOpen": "Unable to open Live Stream. Please try again.",
       "generic": "Unable to load Live Darshan & Katha. Please try again."
-    }
+    },
+    "legacyReview": "Legacy Katha recordings are being reviewed for privacy. Only the administrator can access them for now."
   },
   "notificationPrivacy": {
     "activate": "Activate notifications",

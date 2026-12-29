@@ -192,8 +192,8 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
   // actions, not read-visibility-by-role.
   live_darshan: {
     view: ALL_ROLES,
-    view_saturday_schedule: ['shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'], // FR-LIVE-009
-    edit_saturday_schedule: ['shreeji_yuvak_mandal_head', 'supreme_administrator'], // 10.9 "Edit Saturday Schedule"
+    view_saturday_schedule: ['supreme_administrator'], // FR-LIVE-009
+    edit_saturday_schedule: ['supreme_administrator'], // 10.9 "Edit Saturday Schedule"
     configure_stream: ['supreme_administrator'], // 10.9 "Change Stream Link"
     manage_archive: ['supreme_administrator'], // 10.9 "Remove Archive" + FR-LIVE-012 "archive"
   },

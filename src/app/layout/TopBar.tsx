@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@modules/auth/context/AuthContext';
+import { REGISTRATION_PATH } from '@app/router/routes.config';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { useUnreadNotificationCount } from '@modules/notifications/hooks/useUnreadNotificationCount';
 
@@ -19,6 +21,7 @@ import { useUnreadNotificationCount } from '@modules/notifications/hooks/useUnre
 export function TopBar() {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const { isRegistered } = useAuth();
   const unreadCount = useUnreadNotificationCount();
 
   return (
@@ -32,7 +35,12 @@ export function TopBar() {
         {t('app.name')}
       </span>
 
-      <button
+      {!isRegistered ? (
+        <button type="button" onClick={() => navigate(REGISTRATION_PATH)}
+          className="ml-auto min-h-11 shrink-0 rounded-xl border border-saffron/45 px-3 py-2 text-app-sm font-semibold text-text-primary hover:bg-saffron/15">
+          {t('settings.membership')}
+        </button>
+      ) : <button
         type="button"
         onClick={() => navigate('/notifications')}
         aria-label={
@@ -54,7 +62,7 @@ export function TopBar() {
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
-      </button>
+      </button>}
     </header>
   );
 }

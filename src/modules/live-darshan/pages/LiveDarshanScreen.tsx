@@ -18,13 +18,9 @@ import type { KathaArchiveEntry, LiveStatusResult, SaturdayKathaSchedule } from 
  * from the Home Dashboard's Live Darshan Card, matching how Notifications
  * (Task 10C) is reached from the TopBar bell icon instead of the tab bar.
  *
- * SRS 10.8: Live Darshan/Live Katha status and playback require the
- * internet. When offline, this screen shows the SRS-specified message
- * immediately and does not attempt (or serve a stale cached answer to)
- * a status call — see cacheStrategies.ts header note on why getStatus is
- * deliberately never cached. The Katha Archive *listing* (not playback)
- * and the Saturday Katha schedule may still show previously-cached data
- * while offline (SRS 10.8 only restricts "playback").
+ * Public Darshan requires connectivity. Unclassified Katha and Saturday
+ * data are online-only and owner-only during the identity/visibility migration.
+ * The server must enforce the same restriction.
  */
 export function LiveDarshanScreen() {
   const { t } = useLanguage();
@@ -57,9 +53,13 @@ export function LiveDarshanScreen() {
         setStatus(null);
       }
 
-      tasks.push(liveDarshanService.listArchive().then((result) => setArchive(result.entries)));
+      setArchive([]);
+      setSchedule(null);
+      if (canManageArchive && sessionToken && !isOffline) {
+        tasks.push(liveDarshanService.listArchive(sessionToken).then((result) => setArchive(result.entries)));
+      }
 
-      if (canViewSchedule && sessionToken) {
+      if (canViewSchedule && sessionToken && !isOffline) {
         tasks.push(liveDarshanService.getSaturdaySchedule(sessionToken).then((result) => setSchedule(result)));
       }
 
@@ -74,7 +74,7 @@ export function LiveDarshanScreen() {
   useEffect(() => {
     void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOffline, sessionToken, canViewSchedule]);
+  }, [isOffline, sessionToken, canViewSchedule, canManageArchive]);
 
   const handleRemoveArchiveEntry = async (entry: KathaArchiveEntry) => {
     if (!sessionToken) return;
@@ -92,7 +92,7 @@ export function LiveDarshanScreen() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <h1 className="text-app-xl font-bold text-text-primary">{t('liveDarshan.title')}</h1>
+      <h1 className="text-app-xl font-bold text-text-primary">{t(canManageArchive ? 'liveDarshan.title' : 'dashboard.liveDarshan.title')}</h1>
 
       {isOffline && (
         <p role="status" className="rounded-card bg-black/5 px-4 py-3 text-app-sm text-text-secondary dark:bg-white/10">
@@ -113,22 +113,22 @@ export function LiveDarshanScreen() {
           {!isOffline && status ? (
             <>
               <WatchLiveSection variant="darshan" status={status.darshan} />
-              <WatchLiveSection variant="katha" status={status.katha} />
+              {canManageArchive && sessionToken && <WatchLiveSection variant="katha" status={status.katha} />}
             </>
           ) : isOffline ? null : (
             <p className="text-app-sm text-text-secondary">{t('liveDarshan.errors.generic')}</p>
           )}
 
-          {canViewSchedule && <SaturdayKathaCard schedule={schedule} />}
+          {canViewSchedule && sessionToken && !isOffline && <SaturdayKathaCard schedule={schedule} />}
 
-          <section>
+          {canManageArchive && sessionToken && !isOffline ? <section>
             <h2 className="mb-2 text-app-base font-semibold text-text-primary">{t('liveDarshan.archive.title')}</h2>
             <KathaArchiveList
               entries={archive}
               onRemove={canManageArchive && sessionToken ? handleRemoveArchiveEntry : undefined}
               removingId={removingId}
             />
-          </section>
+          </section> : !canManageArchive && <p className="text-app-sm text-text-secondary">{t('liveDarshan.legacyReview')}</p>}
 
           {(canConfigureStream || canEditSchedule || canManageArchive) && sessionToken && (
             <section className="mt-4 flex flex-col gap-4 border-t border-black/10 pt-4 dark:border-white/10">

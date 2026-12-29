@@ -40,6 +40,7 @@ export const sessionStore = {
 
   setMember(member: StoredMember): void {
     clearNotificationVault();
+    window.localStorage.removeItem(SESSION_KEY);
     window.localStorage.setItem(MEMBER_KEY, JSON.stringify(member));
   },
 

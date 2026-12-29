@@ -22,11 +22,11 @@ interface AuthContextValue {
   member: StoredMember | null;
   /** The active PIN-authenticated editor session, if any (FR-AUTH-007). */
   editorSession: EditorSession | null;
-  /** True once registration is complete — drives the onboarding route guard. */
+  /** True once legacy registration is complete — gates personal/editor routes. */
   isRegistered: boolean;
   /** True while an editor is currently PIN-authenticated ("Editor Mode"). */
   isEditorMode: boolean;
-  /** The effective role for permission checks: the editor session's role while in Editor Mode, otherwise the registered member's (always 'devotee'). */
+  /** The effective UI role: editor session role, ordinary devotee, or null for guests. Never trust the role stored in a local member record. */
   effectiveRole: RoleKey | null;
   activateNotifications: (memberId: string, code: string) => Promise<StoredMember>;
   register: (request: RegisterRequest) => Promise<StoredMember>;
@@ -43,17 +43,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authService.getStoredMember(),
   );
   const [editorSession, setEditorSession] = useState<EditorSession | null>(() =>
-    authService.getEditorSession(),
+    authService.getStoredMember() ? authService.getEditorSession() : null,
   );
 
   const register = useCallback(async (request: RegisterRequest) => {
     const stored = await authService.register(request);
+    setEditorSession(null);
     setMember(stored);
     return stored;
   }, []);
 
   const activateNotifications = useCallback(async (memberId: string, code: string) => {
     const stored = await authService.activateNotifications(memberId, code);
+    setEditorSession(null);
     setMember(stored);
     return stored;
   }, []);
@@ -94,15 +96,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const sync = (event: StorageEvent) => {
       if (event.key === null || event.key === 'ssm.member' || event.key === 'ssm.editorSession') {
-        setMember(authService.getStoredMember());
-        setEditorSession(authService.getEditorSession());
+        const currentMember = authService.getStoredMember();
+        setMember(currentMember);
+        setEditorSession(currentMember ? authService.getEditorSession() : null);
       }
     };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
 
-  const effectiveRole: RoleKey | null = editorSession?.role ?? member?.role ?? null;
+  const effectiveRole: RoleKey | null = editorSession?.role ?? (member ? 'devotee' : null);
 
   const hasPermission = useCallback(
     (moduleKey: ModuleKey, action: string) =>

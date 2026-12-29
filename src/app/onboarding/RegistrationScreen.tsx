@@ -154,6 +154,7 @@ export function RegistrationScreen() {
         </button>
       </form>}
       <button type="button" className="text-saffron underline" onClick={() => setRecover(!recover)}>{t(recover ? 'registration.continue' : 'notificationPrivacy.recover')}</button>
+      <button type="button" className="w-full max-w-xs rounded-card border border-saffron/40 px-4 py-3 text-text-primary" onClick={() => navigate(HOME_PATH, { replace: true })}>{t('registration.continueAsGuest')}</button>
     </div>
   );
 }

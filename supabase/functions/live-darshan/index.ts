@@ -1,7 +1,7 @@
 import { handleCorsPreflight } from '../_shared/cors.ts';
 import { jsonError, jsonSuccess } from '../_shared/response.ts';
 import { getSupabaseAdmin } from '../_shared/supabaseAdmin.ts';
-import { requirePermission } from '../_shared/rbac.ts';
+import { requirePermission, resolveOptionalEditorRole } from '../_shared/rbac.ts';
 import { recordAudit } from '../_shared/audit.ts';
 import {
   isNonEmptyString,
@@ -29,13 +29,9 @@ import {
  * convention so RBAC (10.9 permission table) is enforced in exactly
  * one place.
  *
- * VIEW ACTIONS (getStatus/listArchive) are PUBLIC reads — 10.9 grants
- * "Watch Live Darshan"/"Watch Live Katha"/"View Katha Archive" to every
- * role, including Devotee, who never authenticates at all (SRS Chapter
- * 6). getSaturdaySchedule is the one read action that is NOT public:
- * FR-LIVE-009 restricts the Saturday Katha reminder to Shreeji Yuvak
- * Mandal Head / Trustee / Supreme Administrator, so it calls
- * requirePermission() like a write action would.
+ * Darshan status is public. Unclassified legacy Katha streams, archives
+ * and Saturday schedule are owner-only until separate publication and
+ * individual participant grants are implemented. No existing rows deleted.
  *
  * WRITE ACTIONS (configureStream/updateSaturdaySchedule/
  * createArchiveEntry/removeArchiveEntry) all call requirePermission()
@@ -69,9 +65,9 @@ Deno.serve(async (req) => {
 
   switch (action) {
     case 'getStatus':
-      return handleGetStatus();
+      return handleGetStatus(req);
     case 'listArchive':
-      return handleListArchive(body);
+      return handleListArchive(req, body);
     case 'getSaturdaySchedule':
       return handleGetSaturdaySchedule(req);
     case 'configureStream':
@@ -95,9 +91,12 @@ const STATUS_COLUMNS =
   'stream_type, stream_url, is_live, katha_title, speaker_name, katha_date, katha_time, updated_at';
 
 // FR-LIVE-001/002/003, FR-LIVE-005/006/007: current Live Darshan + Live Katha state.
-async function handleGetStatus(): Promise<Response> {
+async function handleGetStatus(req: Request): Promise<Response> {
+  const editor = await resolveOptionalEditorRole(req);
+  const owner = editor?.roleKey === 'supreme_administrator';
   const admin = getSupabaseAdmin();
-  const { data, error } = await admin.from('live_stream_config').select(STATUS_COLUMNS);
+  const query = admin.from('live_stream_config').select(STATUS_COLUMNS);
+  const { data, error } = await (owner ? query : query.eq('stream_type', 'darshan'));
 
   if (error) {
     console.error('live-darshan getStatus failed', error);
@@ -107,7 +106,7 @@ async function handleGetStatus(): Promise<Response> {
   // deno-lint-ignore no-explicit-any
   const rows = (data ?? []) as any[];
   const darshan = rows.find((r) => r.stream_type === 'darshan') ?? null;
-  const katha = rows.find((r) => r.stream_type === 'katha') ?? null;
+  const katha = owner ? rows.find((r) => r.stream_type === 'katha') ?? null : null;
 
   return jsonSuccess({
     darshan: darshan
@@ -132,7 +131,10 @@ async function handleGetStatus(): Promise<Response> {
 }
 
 // FR-LIVE-010/011: reverse-chronological Katha Archive listing.
-async function handleListArchive(body: Record<string, unknown>): Promise<Response> {
+async function handleListArchive(req: Request, body: Record<string, unknown>): Promise<Response> {
+  const auth = await requirePermission(req, 'live_darshan', 'manage_archive');
+  if (!auth.granted) return auth.response;
+
   const limit = typeof body.limit === 'number' && body.limit > 0 && body.limit <= 100 ? body.limit : 50;
   const offset = typeof body.offset === 'number' && body.offset >= 0 ? body.offset : 0;
 

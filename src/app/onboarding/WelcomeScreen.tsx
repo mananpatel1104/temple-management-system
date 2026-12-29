@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
-import { useAuth } from '@modules/auth/context/AuthContext';
-import { HOME_PATH, REGISTRATION_PATH } from '@app/router/routes.config';
+import { HOME_PATH } from '@app/router/routes.config';
 import { APP_CONFIG, LANGUAGE_NATIVE_NAMES, type SupportedLanguage } from '@config/app.config';
 
 /**
@@ -26,20 +25,14 @@ const LANGUAGE_OPTIONS: { code: SupportedLanguage; nativeName: string }[] =
  * (Gujarati/Hindi/English — Gujarati pre-selected per APP_CONFIG's
  * default), and a Continue button.
  *
- * After language selection, Continue proceeds to the Registration
- * Screen (FR-AUTH-003 onward — Name + optional Mobile Number capture
- * and automatic Member ID generation, src/app/onboarding/
- * RegistrationScreen.tsx). If a member identity already exists locally
- * (e.g. the devotee changed language again from Settings later),
- * RequireRegistered/RedirectIfLanguageSelected send them straight to
- * the Home Dashboard instead — see RouteGuards.tsx.
+ * Continue opens the public dashboard after language selection. Registration
+ * remains optional from the account entry points.
  *
  * Returning devotees never see this screen again: RouteGuards redirects
  * away from "/" once LanguageProvider reports `hasSelectedLanguage`.
  */
 export function WelcomeScreen() {
   const { language, t, confirmLanguage } = useLanguage();
-  const { isRegistered } = useAuth();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<SupportedLanguage>(
     language ?? APP_CONFIG.defaultLanguage,
@@ -47,7 +40,7 @@ export function WelcomeScreen() {
 
   const handleContinue = () => {
     confirmLanguage(selected);
-    navigate(isRegistered ? HOME_PATH : REGISTRATION_PATH, { replace: true });
+    navigate(HOME_PATH, { replace: true });
   };
 
   return (
