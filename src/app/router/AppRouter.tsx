@@ -1,3 +1,4 @@
+import { useAuth } from '@modules/auth/context/AuthContext';
 import { Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { RootLayout } from '@app/layout/RootLayout';
@@ -71,9 +72,12 @@ import { appRoutes, REGISTRATION_PATH, EDITOR_LOGIN_PATH, MEMBER_MANAGEMENT_PATH
  *   *                    -> NotFoundScreen
  */
 export function AppRouter() {
+  const { member, editorSession } = useAuth();
+  // Remount the route tree across identity changes to discard privileged view state.
+  const scope = editorSession?.sessionToken ?? member?.notificationCredential ?? member?.memberId ?? 'guest';
   return (
     <Suspense fallback={null}>
-      <Routes>
+      <Routes key={scope}>
         <Route element={<RootLayout />}>
           <Route element={<RedirectIfLanguageSelected />}>
             <Route index element={<WelcomeScreen />} />

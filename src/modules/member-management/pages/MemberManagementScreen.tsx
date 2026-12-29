@@ -28,6 +28,7 @@ export function MemberManagementScreen() {
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [notesDraft, setNotesDraft] = useState('');
+  const [activationCode, setActivationCode] = useState<{ memberId: string; code: string } | null>(null);
   const [newPin, setNewPin] = useState('');
 
   const runSearch = async (query?: string) => {
@@ -53,6 +54,7 @@ export function MemberManagementScreen() {
     if (!editorSession) return;
     setDetailError(null);
     setActionMessage(null);
+    setActivationCode(null);
     try {
       const detail = await memberService.get(editorSession.sessionToken, memberId);
       setSelected(detail);
@@ -115,12 +117,20 @@ export function MemberManagementScreen() {
       setActionMessage(t('memberManagement.pinReset'));
     });
 
+  const issueCode = () => withBusy(async () => {
+    if (!editorSession || !selected || !window.confirm(t('notificationPrivacy.issueConfirm'))) return;
+    setActivationCode(null);
+    const result = await memberService.issueNotificationCode(editorSession.sessionToken, selected.member_id);
+    setActivationCode({ memberId: selected.member_id, code: result.code });
+  });
+
   const handleDelete = () =>
     withBusy(async () => {
       if (!editorSession || !selected) return;
       if (!window.confirm(t('memberManagement.confirmDelete'))) return;
       await memberService.deleteMember(editorSession.sessionToken, selected.member_id);
       setSelected(null);
+      setActivationCode(null);
       await runSearch(searchTerm || undefined);
       setActionMessage(t('memberManagement.memberDeleted'));
     });
@@ -251,6 +261,17 @@ export function MemberManagementScreen() {
           </div>
 
           {/* PIN reset — FR-MEM-010, only relevant to editor roles */}
+          {selected.role === 'devotee' && selected.account_status === 'active' && (
+            <div className="flex flex-col gap-2 rounded-card border border-saffron/40 p-3">
+              <button disabled={isBusy} onClick={() => void issueCode()} className="rounded-card bg-saffron p-3 text-white">{t('notificationPrivacy.issue')}</button>
+              {activationCode?.memberId === selected.member_id && <>
+                <p className="text-app-sm">{t('notificationPrivacy.codeHelp')}</p>
+                <output className="select-all break-all font-mono">{activationCode.code}</output>
+                <button onClick={() => setActivationCode(null)} className="text-app-sm text-saffron">{t('notificationPrivacy.hide')}</button>
+              </>}
+            </div>
+          )}
+
           {selected.requires_pin && (
             <div className="mt-4">
               <label htmlFor="new-pin" className="block text-app-sm font-medium text-text-secondary">

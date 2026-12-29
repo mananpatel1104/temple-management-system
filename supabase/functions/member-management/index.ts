@@ -1,3 +1,4 @@
+import { createNotificationCredential, hashNotificationCredential } from '../_shared/notificationCredential.ts';
 import { handleCorsPreflight } from '../_shared/cors.ts';
 import { jsonError, jsonSuccess } from '../_shared/response.ts';
 import { getSupabaseAdmin } from '../_shared/supabaseAdmin.ts';
@@ -37,6 +38,8 @@ Deno.serve(async (req) => {
   }
 
   switch (action) {
+    case 'issueNotificationCode':
+      return handleIssueNotificationCode(req, body);
     case 'list':
       return handleList(req, body);
     case 'get':
@@ -379,4 +382,30 @@ async function handleDeleteMember(req: Request, body: Record<string, unknown>): 
   });
 
   return jsonSuccess(null, 'Member deleted.');
+}
+
+// Issuing a new code immediately revokes the previous device credential.
+async function handleIssueNotificationCode(req: Request, body: Record<string, unknown>): Promise<Response> {
+  const auth = await requirePermission(req, 'member_management', 'issue_notification_code');
+  if (!auth.granted) return auth.response;
+  if (typeof body.memberId !== 'string' || !body.memberId.trim()) return jsonError('memberId is required.', '400');
+  const admin = getSupabaseAdmin();
+  const { data: role, error: roleError } = await admin.from('roles').select('role_id').eq('role_key', 'devotee').single();
+  if (roleError || !role) return jsonError('Activation unavailable.', '500');
+  const code = createNotificationCredential();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  const { data, error } = await admin.from('members').update({
+    notification_token_hash: null,
+    notification_activation_hash: await hashNotificationCredential(code),
+    notification_activation_expires_at: expiresAt,
+  }).eq('member_id', body.memberId).eq('role_id', role.role_id)
+    .eq('account_status', 'active').eq('is_deleted', false).select('member_id').maybeSingle();
+  if (error) return jsonError('Unable to issue activation code.', '500');
+  if (!data) return jsonError('Active devotee not found.', '404');
+  await recordAudit({
+    module: 'Member Management', category: 'Member Management', action: 'NOTIFICATION_ACTIVATION_ISSUED',
+    performedBy: auth.claims.sub, performedByName: auth.claims.name, performedByRole: auth.roleKey,
+    targetMemberId: data.member_id, remarks: 'One-time notification activation issued; old device access revoked.',
+  });
+  return jsonSuccess({ code, expires_at: expiresAt });
 }

@@ -74,6 +74,7 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
     view_own_profile: ['devotee', 'bhakti_mandal_head', 'shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'],
     view_member_names_directory: ['devotee', 'bhakti_mandal_head', 'shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'], // FR-MEM-003 (name only)
     view_full_member_database: ['supreme_administrator'], // FR-MEM-005
+    issue_notification_code: ['supreme_administrator'],
     search_members: ['supreme_administrator'], // FR-MEM-011
     view_mobile_numbers: ['supreme_administrator'], // FR-MEM-003
     view_private_notes: ['supreme_administrator'], // FR-MEM-004

@@ -20,7 +20,7 @@ export function RootLayout() {
   const { t } = useLanguage();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-light text-app-base dark:bg-surface-dark">
+    <div className="flex min-h-dvh flex-col bg-cream/40 text-app-base dark:bg-surface-dark">
       {isOffline && (
         <div
           role="status"
@@ -30,7 +30,7 @@ export function RootLayout() {
         </div>
       )}
 
-      <main className="mx-auto flex w-full max-w-screen-md flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8">
         <Outlet />
       </main>
     </div>

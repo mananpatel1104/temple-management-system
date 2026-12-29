@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { registerServiceWorker } from '@offline/serviceWorkerRegistration';
 import '@styles/globals.css';
+import { purgeLegacyPrivateCaches } from '@offline/cacheStrategies';
+
+void purgeLegacyPrivateCaches();
+navigator.serviceWorker?.addEventListener('controllerchange', () => void purgeLegacyPrivateCaches());
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

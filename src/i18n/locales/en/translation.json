@@ -26,7 +26,8 @@
     "announcements": "Announcements",
     "gallery": "Gallery",
     "library": "Library",
-    "more": "More"
+    "more": "More",
+    "updates": "Updates"
   },
   "notFound": {
     "title": "Page not found",
@@ -42,7 +43,11 @@
     "changePin": "Change PIN",
     "currentPinPrompt": "Enter current PIN",
     "newPinPrompt": "Enter new PIN",
-    "logout": "Logout"
+    "logout": "Logout",
+    "appearance": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Use device setting"
   },
   "registration": {
     "title": "Welcome, Devotee",
@@ -101,7 +106,11 @@
     },
     "darshan": {
       "title": "Daily Darshan",
-      "unavailable": "Today's Darshan will be available soon."
+      "unavailable": "Today's Darshan will be available soon.",
+      "noPhoto": "No Daily Darshan photo has been uploaded yet.",
+      "loadError": "Unable to load the Darshan photo.",
+      "openPhoto": "View full photo",
+      "viewGallery": "Open Darshan gallery"
     },
     "thal": {
       "title": "Today's Thal",
@@ -112,7 +121,12 @@
       "title": "Live Darshan",
       "offlineStatus": "OFFLINE",
       "liveStatus": "LIVE",
-      "unavailable": "Live Darshan Currently Unavailable"
+      "unavailable": "Live Darshan Currently Unavailable",
+      "networkOffline": "Internet connection required.",
+      "loadError": "Unable to check live status.",
+      "liveNow": "Live now",
+      "watchNow": "Watch Live Darshan",
+      "open": "Darshan & Katha"
     },
     "festival": {
       "title": "Festival Countdown",
@@ -121,7 +135,9 @@
     },
     "announcements": {
       "empty": "No announcements yet.",
-      "viewAll": "View All"
+      "viewAll": "View All",
+      "loadError": "Unable to load announcements.",
+      "important": "Important"
     },
     "sabha": {
       "title": "Upcoming Sabha",
@@ -133,7 +149,9 @@
       "festivalCalendar": "Festival Calendar",
       "contactTemple": "Contact Temple",
       "qrDonation": "QR Donation"
-    }
+    },
+    "templeInformation": "Temple information",
+    "retry": "Try again"
   },
   "library": {
     "subtitle": "Panchang, Nirnay, prayers and devotional resources in one place.",
@@ -386,5 +404,30 @@
       "unableToOpen": "Unable to open Live Stream. Please try again.",
       "generic": "Unable to load Live Darshan & Katha. Please try again."
     }
+  },
+  "notificationPrivacy": {
+    "activate": "Activate notifications",
+    "activationHelp": "Ask the Supreme Administrator to verify your identity and issue a one-time code. It expires in 15 minutes. Do not share it with anyone else.",
+    "memberId": "Member ID",
+    "code": "One-time activation code",
+    "activationError": "Activation failed. Check the code and member ID, or request a new code.",
+    "editorReauth": "Your editor session is no longer authorized. Exit Editor Mode and sign in again.",
+    "save": "Save encrypted offline copy",
+    "saveHelp": "Choose a strong, unique passphrase of at least 12 characters. Save only on your own device. The copy expires within 24 hours (or when your editor session ends). Save again online to refresh it.",
+    "unlock": "Unlock offline notifications",
+    "unlockHelp": "Enter the passphrase used to save this copy. It is not your editor PIN and cannot be recovered.",
+    "noCopy": "No unexpired offline copy is saved. Connect to the internet and save one.",
+    "passphrase": "Offline passphrase",
+    "confirm": "Confirm offline passphrase",
+    "saved": "Encrypted copy saved.",
+    "vaultError": "Unable to save or unlock the copy. Check your passphrase, connection, and device storage.",
+    "offlineReadOnly": "Saved notifications only. New notifications, read-state changes and opening announcements require internet.",
+    "lock": "Lock offline notifications",
+    "remove": "Delete offline copy",
+    "recover": "Already a member? Recover using an activation code.",
+    "issue": "Issue notification activation code",
+    "issueConfirm": "Have you verified this devotee's identity? Issuing a new code revokes their previous device credential. Proceed?",
+    "codeHelp": "Share this code privately with the verified devotee, along with their Member ID. It expires in 15 minutes and can be used only once.",
+    "hide": "Hide code"
   }
 }

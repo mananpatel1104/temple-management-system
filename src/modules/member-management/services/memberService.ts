@@ -10,6 +10,10 @@ import type { AccountStatus, MemberDetail, MemberListItem } from '../types/membe
  * check; there is no client-side gate here beyond that.
  */
 export const memberService = {
+  async issueNotificationCode(sessionToken: string, memberId: string) {
+    return functionsClient.post<{ code: string; expires_at: string }>('member-management', { action: 'issueNotificationCode', memberId }, sessionToken);
+  },
+
   async search(
     sessionToken: string,
     params: { query?: string; role?: RoleKey; status?: AccountStatus; limit?: number; offset?: number } = {},

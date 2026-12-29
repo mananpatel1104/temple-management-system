@@ -1,3 +1,4 @@
+import { useOffline } from '@app/providers/OfflineProvider';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { notificationService } from '../services/notificationService';
@@ -12,12 +13,15 @@ import { notificationService } from '../services/notificationService';
  */
 export function useUnreadNotificationCount(): number {
   const { member, editorSession } = useAuth();
+  const { isOffline } = useOffline();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setUnreadCount(0);
+    if (isOffline || (!editorSession && !member?.notificationCredential)) return;
     void notificationService
-      .list({ sessionToken: editorSession?.sessionToken, memberId: member?.memberId }, 1)
+      .list({ sessionToken: editorSession?.sessionToken, memberId: member?.memberId, notificationCredential: member?.notificationCredential }, 1)
       .then((result) => {
         if (!cancelled) setUnreadCount(result.unread_count ?? 0);
       })
@@ -27,7 +31,7 @@ export function useUnreadNotificationCount(): number {
     return () => {
       cancelled = true;
     };
-  }, [member?.memberId, editorSession?.sessionToken]);
+  }, [member?.memberId, member?.notificationCredential, editorSession, isOffline]);
 
-  return unreadCount;
+  return isOffline ? 0 : unreadCount;
 }

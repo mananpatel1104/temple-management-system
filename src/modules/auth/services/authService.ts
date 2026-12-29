@@ -27,6 +27,23 @@ export const authService = {
       preferredLanguage: data.preferred_language,
       role: data.role,
       registrationDate: data.registration_date,
+      notificationCredential: data.notification_credential,
+    };
+    sessionStore.setMember(member);
+    return member;
+  },
+
+  async activateNotifications(memberId: string, code: string): Promise<StoredMember> {
+    const data = await functionsClient.post<RegisterResponse>('notifications', { action: 'activate', memberId, code });
+    if (!data.notification_credential) throw new Error('Activation did not return a credential.');
+    const member: StoredMember = {
+      memberId: data.member_id,
+      fullName: data.full_name,
+      mobileNumber: data.mobile_number,
+      preferredLanguage: data.preferred_language,
+      role: data.role,
+      registrationDate: data.registration_date,
+      notificationCredential: data.notification_credential,
     };
     sessionStore.setMember(member);
     return member;

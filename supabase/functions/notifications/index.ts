@@ -4,54 +4,10 @@ import { getSupabaseAdmin } from '../_shared/supabaseAdmin.ts';
 import { resolveOptionalEditorRole } from '../_shared/rbac.ts';
 import { isNonEmptyString } from '../_shared/validation.ts';
 
-/**
- * POST /notifications
- * Body: { action: 'list' | 'markRead', ...params }
- *
- * Notification Module (SRS 12.10 FR-NOT-001..003, 23.17, 24.16; SDD 4.7
- * NotificationDispatcher, 5.4 notifications table). Notification RECORDS
- * are created exclusively by the database trigger in migration 0006
- * (trg_announcements_notify_on_publish) — this function only ever reads
- * a member's own notifications and updates their own read state; it
- * never inserts notifications, so recipient/visibility eligibility
- * (FR-NOT-003) can never drift between two independent code paths.
- *
- * ===================================================================
- * IDENTITY / OWNERSHIP — the Devotee-identity trust boundary
- * ===================================================================
- * This project's Auth model (SRS Chapter 14, `_shared/jwt.ts`) issues a
- * signed session token ONLY to editor roles (Bhakti Mandal Head,
- * Shreeji Yuvak Mandal Head, Trustee, Supreme Administrator) on PIN
- * login. Devotees never authenticate at all (SRS 14.1: no OTP/password/
- * session, ROLE-D-001) — the only identity a Devotee has anywhere in
- * this application is the member_id issued once at registration
- * (`auth-register`) and stored client-side, with nothing cryptographic
- * backing it. That is an existing, deliberate app-wide design decision
- * from Task 9, not something introduced by this module.
- *
- * Because notifications are inherently per-recipient (SDD 5.4
- * member_id FK), this function resolves "who is asking" as follows:
- *   1. If a valid editor Bearer session is present, its `sub` claim
- *      (cryptographically verified) is used — this is the strong case
- *      and covers every editor role.
- *   2. Otherwise, the caller must supply `memberId` in the request body.
- *      This value is looked up and REQUIRED to belong to an active
- *      Devotee-role member — a self-declared id can never claim an
- *      editor role's identity (that path only works via #1), so this
- *      cannot be used to escalate privilege. It CAN, in principle, let
- *      one Devotee read/mark-read another Devotee's notifications if
- *      they know/guess that Devotee's member_id, exactly to the same
- *      degree the existing app already trusts a Devotee's self-reported
- *      identity everywhere else (e.g. nothing server-side stops a
- *      Devotee's browser from claiming any member_id it likes today —
- *      there is simply no stronger Devotee identity primitive anywhere
- *      in the current SRS/SDD to build on). This is flagged explicitly
- *      in docs/IMPLEMENTATION_CHECKLIST.md and the Task 10C final report
- *      as a known limitation inherited from the existing Auth
- *      architecture, not invented here — closing it would require a new
- *      SRS/SDD-specified Devotee identity mechanism, which is out of
- *      this task's scope ("do not invent requirements").
- * ===================================================================
+import { createNotificationCredential, hashNotificationCredential, isNotificationCredential } from '../_shared/notificationCredential.ts';
+
+/** Private notification access: validated editor session or active devotee device credential.
+ * Member IDs alone are never accepted. Activation codes are single-use and expire.
  */
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -74,6 +30,8 @@ Deno.serve(async (req) => {
   }
 
   switch (action) {
+    case 'activate':
+      return handleActivate(body);
     case 'list':
       return handleList(req, body);
     case 'markRead':
@@ -83,41 +41,53 @@ Deno.serve(async (req) => {
   }
 });
 
-/** See file header "IDENTITY / OWNERSHIP" for the full trust-boundary rationale. */
 async function resolveRecipientMemberId(
   req: Request,
   body: Record<string, unknown>,
 ): Promise<{ ok: true; memberId: string } | { ok: false; response: Response }> {
-  const editorSession = await resolveOptionalEditorRole(req);
-  if (editorSession) {
-    return { ok: true, memberId: editorSession.memberId };
-  }
+  const editor = await resolveOptionalEditorRole(req);
+  if (editor) return { ok: true, memberId: editor.memberId };
 
-  const claimedMemberId = body.memberId;
-  if (!isNonEmptyString(claimedMemberId)) {
-    return {
-      ok: false,
-      response: jsonError('memberId is required when not signed in as an editor.', '400'),
-    };
-  }
-
-  const admin = getSupabaseAdmin();
-  const { data: member } = await admin
+  const denied = { ok: false as const, response: jsonError('Notification activation required.', '401') };
+  if (!isNonEmptyString(body.memberId) || !isNotificationCredential(body.notificationCredential)) return denied;
+  const { data: member, error } = await getSupabaseAdmin()
     .from('members')
-    .select('member_id, account_status, roles(role_key)')
-    .eq('member_id', claimedMemberId)
+    .select('member_id, roles!inner(role_key)')
+    .eq('member_id', body.memberId)
+    .eq('notification_token_hash', await hashNotificationCredential(body.notificationCredential))
+    .eq('roles.role_key', 'devotee')
+    .eq('account_status', 'active')
+    .eq('is_deleted', false)
     .maybeSingle();
+  if (error) return { ok: false, response: jsonError('Unable to verify notification identity.', '500') };
+  return member ? { ok: true, memberId: member.member_id } : denied;
+}
 
-  // deno-lint-ignore no-explicit-any
-  const roleKey = (member as any)?.roles?.role_key as string | undefined;
-
-  if (!member || member.account_status !== 'active' || roleKey !== 'devotee') {
-    // Deliberately generic: does not reveal whether the id exists, is an
-    // editor account, or is locked/suspended.
-    return { ok: false, response: jsonError('Unable to resolve member identity.', '401') };
-  }
-
-  return { ok: true, memberId: claimedMemberId };
+async function handleActivate(body: Record<string, unknown>): Promise<Response> {
+  const denied = () => jsonError('Invalid or expired activation code.', '401');
+  if (!isNonEmptyString(body.memberId) || !isNotificationCredential(body.code)) return denied();
+  const admin = getSupabaseAdmin();
+  const { data: role, error: roleError } = await admin.from('roles').select('role_id').eq('role_key', 'devotee').single();
+  if (roleError || !role) return jsonError('Activation unavailable.', '500');
+  const credential = createNotificationCredential();
+  // The conditional UPDATE consumes the code atomically, even for concurrent requests.
+  const { data: member, error } = await admin.from('members')
+    .update({
+      notification_token_hash: await hashNotificationCredential(credential),
+      notification_activation_hash: null,
+      notification_activation_expires_at: null,
+    })
+    .eq('member_id', body.memberId)
+    .eq('role_id', role.role_id)
+    .eq('account_status', 'active')
+    .eq('is_deleted', false)
+    .eq('notification_activation_hash', await hashNotificationCredential(body.code))
+    .gt('notification_activation_expires_at', new Date().toISOString())
+    .select('member_id, full_name, mobile_number, preferred_language, registration_date')
+    .maybeSingle();
+  if (error) return jsonError('Activation unavailable.', '500');
+  if (!member) return denied();
+  return jsonSuccess({ ...member, role: 'devotee', notification_credential: credential }, 'Notifications activated.');
 }
 
 // FR-NOT: "Get Notifications" — SRS 23.17. Newest first; grouping by

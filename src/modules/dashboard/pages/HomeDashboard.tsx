@@ -1,3 +1,5 @@
+import { useAuth } from '@modules/auth/context/AuthContext';
+import { useLanguage } from '@app/providers/LanguageProvider';
 import { WelcomeHeader } from '@modules/dashboard/components/WelcomeHeader';
 import { PanchangCard } from '@modules/dashboard/components/PanchangCard';
 import { DailyDarshanCard } from '@modules/dashboard/components/DailyDarshanCard';
@@ -29,19 +31,28 @@ import { SpiritualQuoteSection } from '@modules/dashboard/components/SpiritualQu
  * placeholder content.
  */
 export function HomeDashboard() {
+  const { member, editorSession } = useAuth();
+  const { t } = useLanguage();
   return (
-    // No horizontal/vertical padding here — RootLayout's <main> (which
-    // wraps every route) already applies px-4 py-4 (sm:px-6 lg:px-8).
-    <div className="flex flex-col gap-4">
-      <WelcomeHeader />
-      <PanchangCard />
-      <DailyDarshanCard />
-      <TodaysThalCard />
-      <LiveDarshanCard />
-      <FestivalCountdownCard />
-      <AnnouncementsSection />
-      <UpcomingSabhaCard />
+    <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+      <WelcomeHeader registeredName={editorSession?.fullName ?? member?.fullName} />
+      <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]">
+        <DailyDarshanCard />
+        <div className="flex min-w-0 flex-col gap-4">
+          <LiveDarshanCard />
+          <AnnouncementsSection />
+        </div>
+      </div>
       <QuickActions />
+      <section aria-labelledby="temple-information-title" className="flex flex-col gap-3">
+        <h2 id="temple-information-title" className="text-app-lg font-bold text-text-primary">{t('dashboard.templeInformation')}</h2>
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          <PanchangCard />
+          <TodaysThalCard />
+          <FestivalCountdownCard />
+          <UpcomingSabhaCard />
+        </div>
+      </section>
       <SpiritualQuoteSection />
     </div>
   );

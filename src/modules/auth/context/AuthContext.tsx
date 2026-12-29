@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -27,6 +28,7 @@ interface AuthContextValue {
   isEditorMode: boolean;
   /** The effective role for permission checks: the editor session's role while in Editor Mode, otherwise the registered member's (always 'devotee'). */
   effectiveRole: RoleKey | null;
+  activateNotifications: (memberId: string, code: string) => Promise<StoredMember>;
   register: (request: RegisterRequest) => Promise<StoredMember>;
   loginEditor: (request: EditorLoginRequest) => Promise<EditorSession>;
   exitEditorMode: () => void;
@@ -50,6 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return stored;
   }, []);
 
+  const activateNotifications = useCallback(async (memberId: string, code: string) => {
+    const stored = await authService.activateNotifications(memberId, code);
+    setMember(stored);
+    return stored;
+  }, []);
+
   const loginEditor = useCallback(async (request: EditorLoginRequest) => {
     const session = await authService.loginEditor(request);
     setEditorSession(session);
@@ -65,6 +73,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authService.logout();
     setEditorSession(null);
     setMember(null);
+  }, []);
+
+  // Expire privileged in-memory UI and encrypted editor snapshots as well as local sessions.
+  useEffect(() => {
+    if (!editorSession) return;
+    const check = () => {
+      if (Date.parse(editorSession.expiresAt) <= Date.now()) exitEditorMode();
+    };
+    const timer = window.setTimeout(check, Math.max(0, Date.parse(editorSession.expiresAt) - Date.now()));
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [editorSession, exitEditorMode]);
+
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === null || event.key === 'ssm.member' || event.key === 'ssm.editorSession') {
+        setMember(authService.getStoredMember());
+        setEditorSession(authService.getEditorSession());
+      }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 
   const effectiveRole: RoleKey | null = editorSession?.role ?? member?.role ?? null;
@@ -83,12 +118,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isEditorMode: editorSession !== null,
       effectiveRole,
       register,
+      activateNotifications,
       loginEditor,
       exitEditorMode,
       logout,
       hasPermission,
     }),
-    [member, editorSession, effectiveRole, register, loginEditor, exitEditorMode, logout, hasPermission],
+    [member, editorSession, effectiveRole, register, activateNotifications, loginEditor, exitEditorMode, logout, hasPermission],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -14,7 +14,7 @@ export function jsonSuccess(
     JSON.stringify({ success: true, message, data }),
     {
       status,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     },
   );
 }
@@ -38,7 +38,7 @@ export function jsonError(
     JSON.stringify({ success: false, message, error_code: errorCode }),
     {
       status: httpStatus,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     },
   );
 }

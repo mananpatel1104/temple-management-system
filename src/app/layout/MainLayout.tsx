@@ -16,10 +16,12 @@ export function MainLayout() {
   return (
     <div className="flex flex-1 flex-col">
       <TopBar />
-      <div className="flex flex-1 flex-col pb-20">
-        <Outlet />
+      <div className="flex flex-1 flex-col gap-5 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <BottomNavigationBar />
+        <div className="min-w-0 flex flex-1 flex-col pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-8">
+          <Outlet />
+        </div>
       </div>
-      <BottomNavigationBar />
     </div>
   );
 }

@@ -38,6 +38,7 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
     view_own_profile: ALL_ROLES,
     view_member_names_directory: ALL_ROLES,
     view_full_member_database: ['supreme_administrator'],
+    issue_notification_code: ['supreme_administrator'],
     search_members: ['supreme_administrator'],
     view_mobile_numbers: ['supreme_administrator'],
     view_private_notes: ['supreme_administrator'],

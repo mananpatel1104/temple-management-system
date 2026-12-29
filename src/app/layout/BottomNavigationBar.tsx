@@ -76,21 +76,32 @@ export function BottomNavigationBar() {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-surface-light/95 pb-safe-bottom backdrop-blur dark:border-white/10 dark:bg-surface-dark/95"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-surface-light/95 pb-safe-bottom backdrop-blur dark:border-white/10 dark:bg-surface-dark/95 lg:sticky lg:top-24 lg:inset-x-auto lg:bottom-auto lg:z-20 lg:rounded-3xl lg:border lg:p-3 lg:shadow-sm"
     >
-      <div className="mx-auto flex w-full max-w-screen-md items-stretch justify-around">
+      <div className="mx-auto grid w-full max-w-screen-md grid-cols-5 items-stretch px-1 py-1 lg:flex lg:flex-col lg:gap-1 lg:p-0">
         {appRoutes.map((route) => (
           <NavLink
             key={route.path}
             to={`/${route.path}`}
+            aria-label={t(route.navLabelKey)}
+            title={t(route.navLabelKey)}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center justify-center gap-1 py-2 text-app-sm ${
-                isActive ? 'font-semibold text-saffron' : 'text-text-secondary'
+              `group flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-center transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-3 lg:text-left ${
+                isActive ? 'bg-saffron/10 font-semibold text-text-primary' : 'text-text-secondary hover:bg-cream'
               }`
             }
           >
-            <NavIcon name={route.navIcon} />
-            <span>{t(route.navLabelKey)}</span>
+            {({ isActive }) => <>
+              <span className={`flex h-8 w-9 shrink-0 items-center justify-center rounded-xl lg:h-9 lg:w-9 ${isActive ? 'bg-saffron text-[#2b2118]' : ''}`}>
+                <NavIcon name={route.navIcon} />
+              </span>
+              <span className="min-w-0 max-w-full break-words text-[11px] leading-tight sm:text-xs lg:text-sm">
+                {route.navIcon === 'announcements' ? <>
+                  <span className="lg:hidden">{t('nav.updates')}</span>
+                  <span className="hidden lg:inline">{t(route.navLabelKey)}</span>
+                </> : t(route.navLabelKey)}
+              </span>
+            </>}
           </NavLink>
         ))}
       </div>

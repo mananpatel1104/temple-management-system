@@ -1,3 +1,4 @@
+import { createNotificationCredential, hashNotificationCredential } from '../_shared/notificationCredential.ts';
 import { handleCorsPreflight } from '../_shared/cors.ts';
 import { jsonError, jsonSuccess } from '../_shared/response.ts';
 import { getSupabaseAdmin } from '../_shared/supabaseAdmin.ts';
@@ -76,6 +77,7 @@ Deno.serve(async (req) => {
   }
   const memberId = memberIdRow as string;
 
+  const notificationCredential = createNotificationCredential();
   const { data: inserted, error: insertError } = await admin
     .from('members')
     .insert({
@@ -85,6 +87,7 @@ Deno.serve(async (req) => {
       preferred_language: preferredLanguage,
       role_id: devoteeRole.role_id,
       account_status: 'active',
+      notification_token_hash: await hashNotificationCredential(notificationCredential),
     })
     .select('member_id, full_name, mobile_number, preferred_language, registration_date')
     .single();
@@ -113,6 +116,7 @@ Deno.serve(async (req) => {
       preferred_language: inserted.preferred_language,
       role: 'devotee',
       registration_date: inserted.registration_date,
+      notification_credential: notificationCredential,
     },
     'Registration successful.',
     201,

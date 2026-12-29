@@ -50,6 +50,10 @@ jobs:
           VITE_APP_ENV: production
         run: npm run build
 
+      # BrowserRouter deep links must also boot the SPA on static Pages hosting.
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

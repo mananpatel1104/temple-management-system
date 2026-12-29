@@ -49,21 +49,7 @@ export const liveDarshanService = {
 
   /** FR-LIVE-008/009 — restricted read; requires a permitted editor session. */
   async getSaturdaySchedule(sessionToken: string): Promise<SaturdayKathaSchedule | null> {
-    const cacheKey = 'saturday-schedule';
-    try {
-      const result = await functionsClient.post<SaturdayKathaSchedule | null>(
-        'live-darshan',
-        { action: 'getSaturdaySchedule' },
-        sessionToken,
-      );
-      void cacheLiveDarshanMetadata(cacheKey, result);
-      return result;
-    } catch (error) {
-      if (!isNetworkFailure(error)) throw error;
-      const cached = await getCachedLiveDarshanMetadata<SaturdayKathaSchedule | null>(cacheKey);
-      if (cached === null) throw error;
-      return cached;
-    }
+    return functionsClient.post<SaturdayKathaSchedule | null>('live-darshan', { action: 'getSaturdaySchedule' }, sessionToken);
   },
 
   /** FR-LIVE-013/014 — Supreme Administrator only, enforced server-side. */

@@ -1,3 +1,4 @@
+import { useTheme } from '@app/providers/ThemeProvider';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
@@ -42,6 +43,7 @@ const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
  */
 export function MoreScreen() {
   const { language, setLanguage, t } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const { member, editorSession, isEditorMode, hasPermission, exitEditorMode, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -186,6 +188,17 @@ export function MoreScreen() {
         </div>
       </div>
 
+      <div className="rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10 dark:bg-surface-dark">
+        <h2 className="mb-3 text-app-base font-bold text-text-primary">{t('settings.appearance')}</h2>
+        <div role="radiogroup" aria-label={t('settings.appearance')} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {APP_CONFIG.supportedThemes.map(option => (
+            <button key={option} type="button" role="radio" aria-checked={theme === option} onClick={() => setTheme(option)}
+              className={`rounded-xl border px-4 py-3 text-app-sm font-medium ${theme === option ? 'border-saffron bg-saffron/15 text-text-primary' : 'border-black/10 text-text-secondary hover:bg-cream dark:border-white/10'}`}>
+              {t(option === 'light' ? 'settings.themeLight' : option === 'dark' ? 'settings.themeDark' : 'settings.themeSystem')}
+            </button>
+          ))}
+        </div>
+      </div>
       <p className="text-center text-app-sm text-text-secondary">
         {t('settings.languageSectionHint')}
       </p>

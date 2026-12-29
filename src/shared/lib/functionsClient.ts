@@ -74,6 +74,7 @@ async function callFunction<T>(
   try {
     response = await fetch(url, {
       method,
+      cache: 'no-store',
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });

@@ -1,3 +1,4 @@
+import { photoCacheKey } from '../utils/photoCacheKey';
 import { ApiError, functionsClient } from '@shared/lib/functionsClient';
 import { supabase } from '@shared/lib/supabaseClient';
 import {
@@ -80,8 +81,10 @@ export const galleryService = {
     } catch (error) {
       if (!isNetworkFailure(error)) throw error;
       const cached = await getCachedGalleryMetadata<GalleryAlbum[]>(cacheKey);
-      if (!cached) throw error;
-      return Promise.all(cached.map(withCachedCoverImage));
+      const allAlbums = !cached && albumType ? await getCachedGalleryMetadata<GalleryAlbum[]>('albums:all') : null;
+      const matches = cached ?? allAlbums?.filter(album => album.album_type === albumType);
+      if (!matches) throw error;
+      return Promise.all(matches.map(withCachedCoverImage));
     }
   },
 
@@ -104,11 +107,10 @@ export const galleryService = {
     photos: GalleryPhoto[];
     total: number;
   }> {
-    // Pagination isn't part of the cache key: the app only ever requests
-    // the default first page (SDD 4.6 doesn't call for infinite scroll),
-    // so keying by albumId alone keeps this a single, simple "last seen
-    // page" cache entry per album rather than one per (limit, offset).
-    const cacheKey = `photos:${albumId}`;
+    // Keep the historical key for the usual full first page; smaller
+    // dashboard requests and later pages must never replace that page.
+    const isDefaultPage = params.limit === undefined && params.offset === undefined;
+    const cacheKey = photoCacheKey(albumId, params);
     try {
       const result = await functionsClient.post<{ photos: GalleryPhoto[]; total: number }>('gallery', {
         action: 'listPhotos',
@@ -123,8 +125,12 @@ export const galleryService = {
     } catch (error) {
       if (!isNetworkFailure(error)) throw error;
       const cached = await getCachedGalleryMetadata<{ photos: GalleryPhoto[]; total: number }>(cacheKey);
-      if (!cached) throw error;
-      return { ...cached, photos: await Promise.all(cached.photos.map(withCachedPhotoImage)) };
+      const defaultPage = !cached && !isDefaultPage && (params.offset ?? 0) === 0
+        ? await getCachedGalleryMetadata<{ photos: GalleryPhoto[]; total: number }>(photoCacheKey(albumId)) : null;
+      const page = cached ?? (defaultPage && (params.limit ?? 60) <= 60
+        ? { total: defaultPage.total, photos: defaultPage.photos.slice(0, params.limit ?? 60) } : null);
+      if (!page) throw error;
+      return { ...page, photos: await Promise.all(page.photos.map(withCachedPhotoImage)) };
     }
   },
 

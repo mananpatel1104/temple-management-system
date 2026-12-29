@@ -99,10 +99,10 @@ export function QuickActions() {
 
   return (
     <section>
-      <h2 className="mb-2 text-app-base font-semibold text-text-primary">
+      <h2 className="mb-3 text-app-lg font-bold text-text-primary">
         {t('dashboard.quickActions.title')}
       </h2>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 xs:grid-cols-3 xl:grid-cols-6">
         {QUICK_ACTIONS.map((action) => {
           const enabled = Boolean(action.path);
           return (
@@ -112,17 +112,15 @@ export function QuickActions() {
               disabled={!enabled}
               aria-disabled={!enabled}
               onClick={enabled ? () => navigate(action.path as string) : undefined}
-              className={`relative flex flex-col items-center gap-1 rounded-card border border-black/10 bg-surface-light p-3 text-app-sm dark:border-white/10 dark:bg-surface-dark ${
-                enabled ? 'text-text-primary' : 'text-text-secondary opacity-60'
+              className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-black/10 bg-surface-light p-3 text-app-sm dark:border-white/10 dark:bg-surface-dark ${
+                enabled ? 'text-text-primary shadow-sm hover:border-saffron/50 hover:bg-cream/50' : 'text-text-secondary'
               }`}
             >
-              {!enabled ? (
-                <span className="absolute right-1 top-1 rounded-full bg-black/5 px-1.5 py-0.5 text-[10px] leading-none text-text-secondary dark:bg-white/10">
-                  {t('common.soon')}
-                </span>
-              ) : null}
-              <QuickActionIcon name={action.icon} />
-              <span className="text-center">{t(action.labelKey)}</span>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${enabled ? 'bg-saffron/20 text-text-primary' : 'bg-cream text-text-secondary'}`}>
+                <QuickActionIcon name={action.icon} />
+              </span>
+              <span className="min-w-0 break-words text-center font-medium leading-snug">{t(action.labelKey)}</span>
+              {!enabled && <span className="text-xs text-text-secondary">{t('common.soon')}</span>}
             </button>
           );
         })}

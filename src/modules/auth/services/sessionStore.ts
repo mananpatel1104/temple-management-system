@@ -1,3 +1,4 @@
+import { clearNotificationVault } from '@offline/notificationVault';
 import type { EditorSession, StoredMember } from '../types/auth.types';
 
 /**
@@ -38,10 +39,12 @@ export const sessionStore = {
   },
 
   setMember(member: StoredMember): void {
+    clearNotificationVault();
     window.localStorage.setItem(MEMBER_KEY, JSON.stringify(member));
   },
 
   clearMember(): void {
+    clearNotificationVault();
     window.localStorage.removeItem(MEMBER_KEY);
   },
 
@@ -52,6 +55,7 @@ export const sessionStore = {
     try {
       const session = JSON.parse(raw) as EditorSession;
       if (new Date(session.expiresAt).getTime() <= Date.now()) {
+        clearNotificationVault();
         window.localStorage.removeItem(SESSION_KEY);
         return null;
       }
@@ -62,10 +66,12 @@ export const sessionStore = {
   },
 
   setEditorSession(session: EditorSession): void {
+    clearNotificationVault();
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   },
 
   clearEditorSession(): void {
+    clearNotificationVault();
     window.localStorage.removeItem(SESSION_KEY);
   },
 };

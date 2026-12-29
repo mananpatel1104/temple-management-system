@@ -22,13 +22,13 @@ export function TopBar() {
   const unreadCount = useUnreadNotificationCount();
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-4 flex items-center gap-3 border-b border-black/10 bg-surface-light/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-surface-dark/95 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+    <header className="sticky top-0 z-30 -mx-4 mb-4 flex min-w-0 items-center gap-3 border-b border-black/10 bg-surface-light/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-surface-dark/95 sm:-mx-6 sm:px-6 lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:px-5 lg:py-3 lg:shadow-sm">
       <img
         src={`${import.meta.env.BASE_URL}icons/icon-72x72.png`}
         alt=""
-        className="h-8 w-8 rounded-full"
+        className="h-10 w-10 shrink-0 rounded-full"
       />
-      <span className="truncate text-app-base font-semibold text-text-primary">
+      <span className="min-w-0 break-words text-app-base font-bold leading-snug text-text-primary">
         {t('app.name')}
       </span>
 
@@ -40,7 +40,7 @@ export function TopBar() {
             ? t('notifications.bellAriaLabelUnread').replace('{count}', String(unreadCount))
             : t('notifications.bellAriaLabel')
         }
-        className="relative ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-black/5 dark:hover:bg-white/10"
+        className="relative ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/10 bg-cream/50 text-text-primary hover:bg-saffron/10 dark:border-white/10"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z" />
