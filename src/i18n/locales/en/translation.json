@@ -1,4 +1,26 @@
 {
+  "verified": {
+    "title": "Devotee account",
+    "preview": "Local account preview. Private modules and administration are not enabled.",
+    "email": "Email address",
+    "password": "Password",
+    "newPassword": "New password (at least 12 characters)",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "google": "Continue with Google",
+    "forgot": "Forgot password?",
+    "sendLink": "Send email link",
+    "checkEmail": "If eligible, check your email for the link. Open it in this browser.",
+    "error": "Unable to complete the request. Check your details and connection, then try again.",
+    "recoveryInvalid": "This recovery link is not valid in this browser. Request a new one.",
+    "passwordUpdated": "Password updated. Please sign in again.",
+    "completeProfile": "Complete your profile",
+    "name": "Full name",
+    "phone": "Mobile number (optional, not verified)",
+    "profileReady": "Your devotee profile is ready. Private features will be enabled in a later phase.",
+    "profileUnavailable": "Profile unavailable. Check the test backend setup and try again.",
+    "browse": "Continue browsing"
+  },
   "app": {
     "name": "Shree Swaminarayan Mandir",
     "greeting": "Jay Swaminarayan"

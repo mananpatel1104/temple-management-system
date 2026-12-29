@@ -24,6 +24,27 @@ export const translationResources: Record<SupportedLanguage, typeof en> = {
 };
 
 export type TranslationKey =
+  | 'verified.title'
+  | 'verified.preview'
+  | 'verified.email'
+  | 'verified.password'
+  | 'verified.newPassword'
+  | 'verified.signIn'
+  | 'verified.createAccount'
+  | 'verified.google'
+  | 'verified.forgot'
+  | 'verified.sendLink'
+  | 'verified.checkEmail'
+  | 'verified.error'
+  | 'verified.recoveryInvalid'
+  | 'verified.passwordUpdated'
+  | 'verified.completeProfile'
+  | 'verified.name'
+  | 'verified.phone'
+  | 'verified.profileReady'
+  | 'verified.profileUnavailable'
+  | 'verified.browse'
+
   | 'app.name'
   | 'app.greeting'
   | 'common.loading'

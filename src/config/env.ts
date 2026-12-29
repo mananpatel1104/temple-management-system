@@ -26,5 +26,8 @@ export const env = {
   basePath: import.meta.env.VITE_BASE_PATH || '/',
 } as const;
 
+// Explicitly local/staging only. Never promote the incomplete identity cutover to production.
+export const verifiedAuthPreview = import.meta.env.VITE_AUTH_PREVIEW === 'enabled' && env.appEnv !== 'production' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
 export const isProduction = env.appEnv === 'production';
 export const isDevelopment = env.appEnv === 'development';

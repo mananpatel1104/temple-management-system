@@ -1,3 +1,4 @@
+import { verifiedAuthPreview } from '@config/env';
 import {
   createContext,
   useCallback,
@@ -94,6 +95,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [editorSession, exitEditorMode]);
 
   useEffect(() => {
+    if (verifiedAuthPreview) {
+      authService.logout();
+      return;
+    }
     const sync = (event: StorageEvent) => {
       if (event.key === null || event.key === 'ssm.member' || event.key === 'ssm.editorSession') {
         const currentMember = authService.getStoredMember();

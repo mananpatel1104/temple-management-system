@@ -1,3 +1,5 @@
+import { verifiedAuthPreview } from '@config/env';
+import { VerifiedAccountScreen } from '@modules/auth/verified/VerifiedAccountScreen';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
@@ -43,7 +45,7 @@ export function AppRouter() {
 
           <Route element={<RequireLanguageSelected />}>
             <Route element={<RedirectIfRegistered />}>
-              <Route path={REGISTRATION_PATH.slice(1)} element={<RegistrationScreen />} />
+              <Route path={REGISTRATION_PATH.slice(1)} element={verifiedAuthPreview ? <VerifiedAccountScreen /> : <RegistrationScreen />} />
             </Route>
 
             <Route element={<RequireRegistered />}>
