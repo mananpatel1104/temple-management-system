@@ -1,3 +1,4 @@
+import { ThalShortcut } from '@modules/daily-thal/components/ThalShortcut';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { WelcomeHeader } from '@modules/dashboard/components/WelcomeHeader';
@@ -26,6 +27,7 @@ export function HomeDashboard() {
           <AnnouncementsSection />
         </div>
       </div>
+      <ThalShortcut />
       <QuickActions />
       <section aria-labelledby="temple-information-title" className="flex flex-col gap-3">
         <h2 id="temple-information-title" className="text-app-lg font-bold text-text-primary">{t('dashboard.templeInformation')}</h2>

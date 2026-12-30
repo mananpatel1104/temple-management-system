@@ -50,6 +50,9 @@ def mock(route):
                 value={'changed':changed,'enabled':enabled}
             elif action=='history': value={'entries':history,'total':len(history)}
             else: raise AssertionError(body)
+        elif fn=='thal':
+            assert body=={'action':'summary'}
+            route.fulfill(status=403,headers=headers,content_type='application/json',body=json.dumps({'success':False,'message':'Denied','error_code':'403'}));return
         elif fn=='gallery': value={'albums':[],'photos':[],'total':0}
         elif fn=='announcements': value={'announcements':[],'total':0}
         elif fn=='live-darshan': value={'darshan':{'isLive':False}}
