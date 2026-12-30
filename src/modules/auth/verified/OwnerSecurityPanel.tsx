@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { functionsClient } from '@shared/lib/functionsClient';
@@ -94,6 +95,7 @@ export function OwnerSecurityPanel({ session }: { session: Session }) {
             setCheckedToken(token);
           })}>{t('owner.check')}</button>
           {checkedToken === token && <p role="status" className="text-app-sm">{t('owner.granted')}</p>}
+          <Link to="/administrator" className={button+' block text-center'}>{t('admin.open')}</Link>
         </> : <p className="text-app-sm">{t('owner.required')}</p>}
         {factors === null ? <button className={button} disabled={busy} onClick={() => setRetry(n => n + 1)}>{t('owner.loadFactors')}</button> : <>
           {!enrollment && (factors.length === 0 || result.mfaVerified) &&

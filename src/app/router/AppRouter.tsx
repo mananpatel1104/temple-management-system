@@ -1,8 +1,9 @@
 import { verifiedAuthPreview } from '@config/env';
+import { VerifiedAdminScreen } from '@modules/admin/verified/VerifiedAdminScreen';
 import { VerifiedAccountScreen } from '@modules/auth/verified/VerifiedAccountScreen';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { RootLayout } from '@app/layout/RootLayout';
 import { MainLayout } from '@app/layout/MainLayout';
 import { NotFoundScreen } from '@app/layout/NotFoundScreen';
@@ -47,6 +48,8 @@ export function AppRouter() {
             <Route element={<RedirectIfRegistered />}>
               <Route path={REGISTRATION_PATH.slice(1)} element={verifiedAuthPreview ? <VerifiedAccountScreen /> : <RegistrationScreen />} />
             </Route>
+
+            <Route path="administrator" element={verifiedAuthPreview ? <VerifiedAdminScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
 
             <Route element={<RequireRegistered />}>
               <Route path={EDITOR_LOGIN_PATH.slice(1)} element={<EditorLoginScreen />} />

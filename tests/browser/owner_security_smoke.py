@@ -46,6 +46,9 @@ def mock(route):
                 assert verified, 'Protected request was attempted with AAL1'
                 value={'accessGranted':True}
             else: raise AssertionError(body)
+        elif fn=='admin-permissions':
+            assert body=={'action':'mine'}
+            value={'permissions':[]}
         elif fn=='gallery': value={'albums':[],'photos':[],'total':0}
         elif fn=='announcements': value={'announcements':[],'total':0}
         elif fn=='live-darshan': value={'darshan':{'isLive':False}}

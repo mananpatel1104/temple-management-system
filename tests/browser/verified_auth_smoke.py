@@ -36,6 +36,9 @@ def mock(route):
         elif fn=='owner-access':
             assert req.headers.get('authorization')=='Bearer '+TOKEN and body=={'action':'status'}
             value={'owner':False,'googleSession':False,'mfaVerified':False}
+        elif fn=='admin-permissions':
+            assert body=={'action':'mine'}
+            value={'permissions':[]}
         elif fn=='gallery': value={'albums':[],'photos':[],'total':0}
         elif fn=='announcements': value={'announcements':[],'total':0}
         elif fn=='live-darshan': value={'darshan':{'isLive':False}}
