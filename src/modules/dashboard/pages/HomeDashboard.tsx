@@ -1,3 +1,4 @@
+import { FinanceShortcut } from '@modules/money-manager/components/FinanceShortcut';
 import { ThalShortcut } from '@modules/daily-thal/components/ThalShortcut';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { useLanguage } from '@app/providers/LanguageProvider';
@@ -28,6 +29,7 @@ export function HomeDashboard() {
         </div>
       </div>
       <ThalShortcut />
+      <FinanceShortcut />
       <QuickActions />
       <section aria-labelledby="temple-information-title" className="flex flex-col gap-3">
         <h2 id="temple-information-title" className="text-app-lg font-bold text-text-primary">{t('dashboard.templeInformation')}</h2>

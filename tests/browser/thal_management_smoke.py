@@ -74,6 +74,8 @@ def mock(route):
                 history.insert(0,{'change_id':len(history)+1,'actor_member_id':'DEV-OWNER' if owner else 'DEV-FAMILY','action':action,'family_id':body.get('familyId'),'day_of_month':body.get('day'),'thal_date':body.get('date'),'offering':body.get('offering'),'target_member_id':body.get('memberId'),'changed_at':'2026-12-30T08:00:00Z'})
                 value={'changed':True}
             else:raise AssertionError(body)
+        elif fn=='finance':
+            route.fulfill(status=403,headers=headers,content_type='application/json',body=json.dumps({'success':False,'message':'Denied','error_code':'403'}));return
         elif fn=='gallery':value={'albums':[],'photos':[],'total':0}
         elif fn=='announcements':value={'announcements':[],'total':0}
         elif fn=='live-darshan':value={'darshan':{'isLive':False}}

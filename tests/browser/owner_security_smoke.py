@@ -49,8 +49,8 @@ def mock(route):
         elif fn=='admin-permissions':
             assert body=={'action':'mine'}
             value={'permissions':[]}
-        elif fn=='thal':
-            assert body=={'action':'summary'}
+        elif fn in ('thal','finance'):
+            assert body=={'action':'summary' if fn=='thal' else 'access'}
             route.fulfill(status=403,headers=headers,content_type='application/json',body=json.dumps({'success':False,'message':'Denied','error_code':'403'}));return
         elif fn=='gallery': value={'albums':[],'photos':[],'total':0}
         elif fn=='announcements': value={'announcements':[],'total':0}

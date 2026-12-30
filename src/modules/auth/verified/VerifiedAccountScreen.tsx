@@ -5,6 +5,7 @@ import { useLanguage } from '@app/providers/LanguageProvider';
 import { HOME_PATH } from '@app/router/routes.config';
 import { accountRedirect, getVerifiedAuthClient, verifiedAccount, type VerifiedProfile } from './verifiedAuthClient';
 
+import { FinanceShortcut } from '@modules/money-manager/components/FinanceShortcut';
 import { ThalShortcut } from '@modules/daily-thal/components/ThalShortcut';
 import { MyPermissionSummary } from '@modules/admin/verified/MyPermissionSummary';
 import { OwnerSecurityPanel } from './OwnerSecurityPanel';
@@ -160,6 +161,7 @@ export function VerifiedAccountScreen() {
                       <OwnerSecurityPanel key={session.user.id} session={session} />
                       <MyPermissionSummary token={session.access_token} />
                       <ThalShortcut compact />
+                      <FinanceShortcut />
                     </div> : (
                       <form className="space-y-3" onSubmit={event => {
                         event.preventDefault();

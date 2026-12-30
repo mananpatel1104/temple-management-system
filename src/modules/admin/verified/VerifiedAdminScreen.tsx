@@ -80,6 +80,7 @@ function PermissionWorkspace({ token }: { token: string }) {
           <button className={btn+(tab==='members'?' border-saffron bg-saffron/10':'')} aria-pressed={tab==='members'} disabled={busy} onClick={() => switchTab('members')}>{t('admin.members')}</button>
           <button className={btn+(tab==='history'?' border-saffron bg-saffron/10':'')} aria-pressed={tab==='history'} disabled={busy} onClick={() => switchTab('history')}>{t('admin.history')}</button>
           <Link to="/thal" className={btn}>{t('thalModule.open')}</Link>
+          <Link to="/money" className={btn}>{t('finance.open')}</Link>
           <button className={btn+' ml-auto'} disabled={busy} onClick={() => {setRetry(n => n + 1);setNotice('');setError('');}}>{t('admin.refresh')}</button>
         </div>
         {directory && <>

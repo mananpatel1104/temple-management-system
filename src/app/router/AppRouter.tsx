@@ -1,4 +1,5 @@
 import { verifiedAuthPreview } from '@config/env';
+import { MoneyManagerScreen } from '@modules/money-manager/pages/MoneyManagerScreen';
 import { ThalScreen } from '@modules/daily-thal/pages/ThalScreen';
 import { VerifiedAdminScreen } from '@modules/admin/verified/VerifiedAdminScreen';
 import { VerifiedAccountScreen } from '@modules/auth/verified/VerifiedAccountScreen';
@@ -50,6 +51,7 @@ export function AppRouter() {
               <Route path={REGISTRATION_PATH.slice(1)} element={verifiedAuthPreview ? <VerifiedAccountScreen /> : <RegistrationScreen />} />
             </Route>
 
+            <Route path="money" element={verifiedAuthPreview ? <MoneyManagerScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
             <Route path="thal" element={verifiedAuthPreview ? <ThalScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
             <Route path="administrator" element={verifiedAuthPreview ? <VerifiedAdminScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
 
