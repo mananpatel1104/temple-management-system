@@ -1,4 +1,25 @@
 {
+  "owner": {
+    "title": "Administrator security preview",
+    "preview": "Test access only. No existing administration, finance or private modules are unlocked.",
+    "googleRequired": "Sign out and sign in using Continue with Google to continue.",
+    "verified": "Google and authenticator verification confirmed.",
+    "check": "Check administrator access",
+    "granted": "The server confirmed your owner access.",
+    "required": "Verify with your authenticator to continue.",
+    "enroll": "Set up authenticator",
+    "backup": "Add backup authenticator",
+    "scan": "Scan with your authenticator app on a trusted device. Keep this QR and setup key private.",
+    "qr": "Authenticator setup QR code",
+    "manual": "Enter setup key manually",
+    "factor": "Authenticator device",
+    "code": "Six-digit authenticator code",
+    "verify": "Verify authenticator",
+    "recovery": "Keep a second authenticator on a separate trusted device for recovery. No recovery by email or PIN alone.",
+    "error": "Unable to verify. Check the code, connection and test settings.",
+    "retry": "Retry owner security check",
+    "loadFactors": "Load authenticator devices"
+  },
   "verified": {
     "title": "Devotee account",
     "preview": "Local account preview. Private modules and administration are not enabled.",

@@ -5,6 +5,8 @@ import { useLanguage } from '@app/providers/LanguageProvider';
 import { HOME_PATH } from '@app/router/routes.config';
 import { accountRedirect, getVerifiedAuthClient, verifiedAccount, type VerifiedProfile } from './verifiedAuthClient';
 
+import { OwnerSecurityPanel } from './OwnerSecurityPanel';
+
 const field = 'w-full rounded-xl border border-black/15 bg-surface-light px-4 py-3 text-text-primary dark:border-white/15 dark:bg-surface-dark';
 const primary = 'w-full rounded-xl bg-saffron px-4 py-3 font-semibold text-white disabled:opacity-50';
 const secondary = 'w-full rounded-xl border border-black/15 px-4 py-3 text-text-primary dark:border-white/15 disabled:opacity-50';
@@ -153,6 +155,7 @@ export function VerifiedAccountScreen() {
                       <p className="font-semibold">{currentProfile.profile.full_name}</p>
                       <p className="text-app-sm">{currentProfile.profile.member_id}</p>
                       <p className="text-app-sm text-text-secondary">{t('verified.profileReady')}</p>
+                      <OwnerSecurityPanel key={session.user.id} session={session} />
                     </div> : (
                       <form className="space-y-3" onSubmit={event => {
                         event.preventDefault();

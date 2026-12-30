@@ -33,6 +33,9 @@ def mock(route):
                 assert body['fullName']=='Test Devotee' and 'role' not in body and 'member_id' not in body
                 profile={'member_id':'DEV-TEST','full_name':'Test Devotee','preferred_language':'en'}
             value={'profile':profile}
+        elif fn=='owner-access':
+            assert req.headers.get('authorization')=='Bearer '+TOKEN and body=={'action':'status'}
+            value={'owner':False,'googleSession':False,'mfaVerified':False}
         elif fn=='gallery': value={'albums':[],'photos':[],'total':0}
         elif fn=='announcements': value={'announcements':[],'total':0}
         elif fn=='live-darshan': value={'darshan':{'isLive':False}}
@@ -68,6 +71,7 @@ with sync_playwright() as p:
     page.get_by_label('Full name').fill('Test Devotee')
     page.get_by_role('button',name='Save',exact=True).click()
     expect(page.get_by_text('DEV-TEST',exact=True)).to_be_visible()
+    expect(page.get_by_role('heading',name='Administrator security preview')).to_have_count(0)
     # A real verified session has no old PIN/editor privilege in the preview.
     page.evaluate("localStorage.setItem('ssm.member',JSON.stringify({memberId:'FAKE',role:'supreme_administrator'}))")
     for path in ['notifications','member-management','audit-log','editor-login']:

@@ -1,0 +1,34 @@
+# Phase 1C — Supreme Administrator security (local/staging preview)
+
+## Scope
+The existing app and all legacy roles are unchanged. This increment adds an explicitly designated single owner binding and a read-only server authorization check for the verified-account preview. It does not unlock legacy administrative routes, finance, restricted Sabha, notifications or other private modules. No production data or settings have been touched. Individual permissions and verified-identity cutover follow after live testing. No new paid service is required for this TOTP preview.
+
+The owner must be explicitly selected through the staging SQL Editor, not automatically assigned to the first account, a named email, a request body, or a legacy role. The mapping is private and the service role only gets the boolean RPC; no app API to reassign the owner. The server validates the exact access token against Auth, checks the active linked profile, current session, confirmed email and owner UUID, requires OAuth AMR and TOTP with AAL2 for a protected action, and never trusts frontend role flags. All requests fail closed. Supabase AMR's OAuth value does not identify Google specifically: Google must remain the **only enabled external sign-in provider** and the owner must have no other external identity. Email/password stays available to devotees; it cannot unlock this preview. If adding another provider, redesign the owner session proof first.
+
+## Staging-only procedure (Windows PowerShell)
+1. Stop the local dev server. In your existing repository on `development/heranj-ecosystem`, checkpoint Phase 1B (including migration 0012). Inspect staged paths before committing; never stage environment credentials. Apply this patch with `git apply --check`, then `git apply`. Run lint, type-check, tests and build. Expect 24 unit tests.
+2. Open **heranj-temple-testing**, project ref `rpscdcxrlamhnnxeqpds`, in the Supabase dashboard. Do not use the existing real temple project's SQL editor. In Authentication → Sign In / Providers confirm only Email and Google enabled; email confirmation stays on, anonymous/external additional providers off. Ensure authenticator TOTP enrollment and verification are enabled in Authentication → Multi-Factor.
+3. Open `supabase/migrations/0013_supreme_owner_preview.sql` (also included separately in the ZIP). Copy its SQL *contents* into the staging SQL Editor and run once. Do not paste PowerShell into SQL Editor. Do not rerun a migration that succeeded.
+4. Run the read-only candidate query in the ZIP. Inspect your own Google-linked active member on screen; do not send emails, UUIDs or personal information in chat. After confirming it is yours, open the owner designation SQL, replace its placeholder with the confirmed member ID and run only in the staging SQL Editor. This cannot overwrite existing owner binding; a duplicate attempt fails. The legacy member role remains unchanged. Never run this on the real project.
+5. In PowerShell, from the repository root, explicitly target staging for the one new Edge Function and preview secret. Example using the same CLI syntax already working in this setup:
+   ```powershell
+   npx.cmd supabase@latest functions deploy owner-access --use-api --remote=rpscdcxrlamhnnxeqpds
+   npx.cmd supabase@latest secrets set OWNER_ACCESS_PREVIEW=enabled --remote=rpscdcxrlamhnnxeqpds
+   npx.cmd supabase@latest functions list --remote=rpscdcxrlamhnnxeqpds
+   ```
+   Verify both owner-access and verified-account are ACTIVE. Keep VERIFIED_ACCOUNT_PREVIEW=enabled. If the CLI differs, check help; if a command unexpectedly asks for a project, stop unless you can confirm the staging ref. Do not deploy all functions or switch the production project. Any gateway error should be diagnosed rather than changing authentication globally.
+6. Run your existing local preview on the exact previously working origin (127.0.0.1:5174). Use the same local/staging env settings. Log out, sign in **with Google** as the designated owner. Your profile should show Administrator security preview; if it does not, check project, owner mapping and function status. Select Set up authenticator. Scan the QR privately on a trusted device using a TOTP authenticator; enter the current six-digit code in the app. Then select Check administrator access. The backend must confirm. Do not share the setup QR, key or codes.
+7. Add a backup authenticator on a **separate trusted device** using Add backup authenticator after the first AAL2 check. Verify the second factor while still able to access your first one. Log out; sign in via Google again; verify with each factor separately in separate sign-in attempts. A password-only sign-in, wrong code, ordinary devotee, or revoked session must not pass the server check. Ordinary accounts should see no owner panel. Logout removes the panel and session from this browser.
+8. If both authenticators are lost, stop. No email/PIN bypass exists in the app. Recover your Google account and authenticated project-owner dashboard access through the providers' approved recovery procedures; review ownership and identity, revoke sessions and review the current MFA recovery procedure before any dashboard-side factor removal. Do not delete Auth users or change the owner binding as a shortcut. An approved and rehearsed production recovery procedure is still required. Keep a separate offline backup factor, and do not store or send QR screenshots.
+
+## Validation and release gate
+- Local lint, TypeScript, build, 24 unit tests pass; owner Edge TypeScript compatibility verified using pinned-compatible SDK and Deno shim. Tests exercise actual handler with Auth/database doubles, including forged claims, missing owner and inactive session represented by false RPC result, password/recovery sessions and missing MFA.
+- Both owner MFA smoke and existing verified-auth browser regression pass using a synthetic Auth/Edge backend (not real authenticator codes); real Auth, current session schema/policies, migration privileges, MFA and integration must be verified on staging.
+- No production readiness claim: real RLS/RPC audit, sole-owner setup, provider configuration, tested backup/recovery, legacy auth retirement, granular permissions, sensitive-operation reauthentication, public email SMTP delivery, confirmation/reset callback checks and verified-account notifications remain to be completed.
+- Do not merge/deploy to GitHub Pages or apply to the original Supabase project yet. After staging acceptance, record the checkpoint on the development branch. No dependency changes.
+
+Official references:
+- https://supabase.com/docs/guides/auth/auth-mfa
+- https://supabase.com/docs/guides/auth/auth-mfa/totp
+- https://supabase.com/docs/reference/javascript/auth-mfa-enroll
+- https://supabase.com/docs/guides/auth/sessions
