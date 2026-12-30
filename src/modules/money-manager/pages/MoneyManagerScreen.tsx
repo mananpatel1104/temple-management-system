@@ -70,9 +70,9 @@ function CashWorkspace({token}:{token:string}) {
 }
 export function MoneyManagerScreen() {
  const {t}=useLanguage();const {session,ready}=useVerifiedSession();const {isOffline}=useOffline();
- return <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-4 sm:py-8">
+ return <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2">
   <header className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="text-app-xl font-bold">{t('finance.title')}</h1><p className="text-text-secondary text-app-sm">{t('finance.private')}</p></div>
-   <div className="flex flex-wrap gap-2"><Link to="/home" className={btn}>{t('nav.home')}</Link><Link to="/register" className={btn}>{t('admin.account')}</Link></div></header>
+   <div className="flex flex-wrap gap-2"><Link to="/register" className={btn}>{t('admin.account')}</Link></div></header>
   {isOffline?<p role="status">{t('finance.online')}</p>:!ready?<p role="status">{t('common.loading')}</p>:session?<CashWorkspace key={session.access_token} token={session.access_token}/>:<p role="alert">{t('finance.denied')}</p>}
  </section>;
 }

@@ -8,6 +8,7 @@ interface WelcomeHeaderProps {
    * greeting alone rather than inventing a name.
    */
   registeredName?: string;
+  compact?:boolean;
 }
 
 /**
@@ -21,12 +22,13 @@ interface WelcomeHeaderProps {
  * "on normal days, the standard dashboard theme shall be displayed"
  * fallback.
  */
-export function WelcomeHeader({ registeredName }: WelcomeHeaderProps) {
+export function WelcomeHeader({ registeredName,compact=false }: WelcomeHeaderProps) {
   const { t, language } = useLanguage();
   const date = new Intl.DateTimeFormat(language, {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'
   }).format(new Date());
 
+  if(compact)return <header className="flex items-center justify-between gap-2 py-1 sm:py-2"><div className="min-w-0"><h1 className="font-bold text-xl sm:text-2xl leading-snug break-words">{registeredName?`${t('app.greeting')}, ${registeredName}`:t('app.greeting')}</h1><p className="text-xs sm:text-sm text-text-secondary">{date}</p></div></header>;
   return (
     <header className="relative overflow-hidden rounded-[1.75rem] border border-saffron/30 bg-gradient-to-br from-cream via-surface-light to-saffron/15 p-5 shadow-sm dark:from-cream dark:via-surface-dark dark:to-saffron/10 sm:p-7">
       <div className="flex min-w-0 items-center gap-4 sm:gap-6">

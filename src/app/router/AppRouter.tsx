@@ -1,10 +1,11 @@
-import { verifiedAuthPreview } from '@config/env';
-import { MoneyManagerScreen } from '@modules/money-manager/pages/MoneyManagerScreen';
-import { ThalScreen } from '@modules/daily-thal/pages/ThalScreen';
+import { ContentPage } from '@modules/temple-content/ContentPublic';
+import { useParams } from 'react-router-dom';
+import { verifiedAuthPreview, templeContentPreview } from '@config/env';
 import { VerifiedAdminScreen } from '@modules/admin/verified/VerifiedAdminScreen';
 import { VerifiedAccountScreen } from '@modules/auth/verified/VerifiedAccountScreen';
 import { useAuth } from '@modules/auth/context/AuthContext';
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
+import {useLanguage} from '@app/providers/LanguageProvider';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RootLayout } from '@app/layout/RootLayout';
 import { MainLayout } from '@app/layout/MainLayout';
@@ -30,16 +31,27 @@ import {
 } from './RouteGuards';
 import { appRoutes, REGISTRATION_PATH, EDITOR_LOGIN_PATH, MEMBER_MANAGEMENT_PATH, AUDIT_LOG_PATH } from './routes.config';
 
+const ContentManager=lazy(()=>import('@modules/temple-content/ContentManager').then(m=>({default:m.ContentManager})));
+
+const TempleInbox=lazy(()=>import('@modules/temple-content/TempleInbox').then(m=>({default:m.TempleInbox})));
+
+const MoneyManagerScreen=lazy(()=>import('@modules/money-manager/pages/MoneyManagerScreen').then(m=>({default:m.MoneyManagerScreen})));
+
+const ThalScreen=lazy(()=>import('@modules/daily-thal/pages/ThalScreen').then(m=>({default:m.ThalScreen})));
+
+function MemoryAlbum(){const {id}=useParams();return id?<ContentPage section="album" albumId={id}/>:<Navigate to="/gallery" replace/>;}
+
 /** Public spiritual pages require only language selection.
  * Legacy personal/editor routes remain registered-only until verified account migration.
  * Server-side authorization remains mandatory for every private read/write.
  */
 export function AppRouter() {
   const { member, editorSession } = useAuth();
+  const {t}=useLanguage();
   // Remount the route tree across identity changes to discard privileged view state.
   const scope = editorSession?.sessionToken ?? member?.notificationCredential ?? member?.memberId ?? 'guest';
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<p className="p-4" role="status">{t('common.loading')}</p>}>
       <Routes key={scope}>
         <Route element={<RootLayout />}>
           <Route element={<RedirectIfLanguageSelected />}>
@@ -51,18 +63,29 @@ export function AppRouter() {
               <Route path={REGISTRATION_PATH.slice(1)} element={verifiedAuthPreview ? <VerifiedAccountScreen /> : <RegistrationScreen />} />
             </Route>
 
-            <Route path="money" element={verifiedAuthPreview ? <MoneyManagerScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
-            <Route path="thal" element={verifiedAuthPreview ? <ThalScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
-            <Route path="administrator" element={verifiedAuthPreview ? <VerifiedAdminScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
-
             <Route element={<RequireRegistered />}>
               <Route path={EDITOR_LOGIN_PATH.slice(1)} element={<EditorLoginScreen />} />
             </Route>
 
             <Route element={<MainLayout />}>
+              <Route path="content-admin" element={templeContentPreview ? <ContentManager/> : <Navigate to="/home" replace/>}/>
+              <Route path="money" element={verifiedAuthPreview ? <MoneyManagerScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
+              <Route path="thal" element={verifiedAuthPreview ? <ThalScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
+              <Route path="administrator" element={verifiedAuthPreview ? <VerifiedAdminScreen /> : <Navigate to={REGISTRATION_PATH} replace />} />
+
+              <Route path="administrator/permissions" element={verifiedAuthPreview ? <VerifiedAdminScreen permissionsOnly /> : <Navigate to={REGISTRATION_PATH} replace />} />
               {appRoutes.map(({ path, component: Component }) => (
-                <Route key={path} path={path} element={<Component />} />
+                <Route key={path} path={path} element={templeContentPreview&&path==='gallery'?<ContentPage section="gallery"/>:templeContentPreview&&path==='announcements'?<ContentPage section="announcements"/>:<Component />} />
               ))}
+              {templeContentPreview&&<>
+              <Route path="darshan" element={<ContentPage section="darshan"/>}/>
+              <Route path="calendar" element={<ContentPage section="calendar"/>}/>
+              <Route path="sabha" element={<ContentPage section="sabha"/>}/>
+              <Route path="devotional-library" element={<ContentPage section="library"/>}/>
+              <Route path="temple-info" element={<ContentPage section="info"/>}/>
+              <Route path="memories/:id" element={<MemoryAlbum/>}/>
+              <Route path="temple-inbox" element={<TempleInbox/>}/>
+              </>}
               <Route path="library/:categoryId" element={<LibraryCategoryScreen />} />
               <Route path="gallery/:albumType" element={<GalleryAlbumListScreen />} />
               <Route path="gallery/album/:albumId" element={<GalleryAlbumDetailScreen />} />

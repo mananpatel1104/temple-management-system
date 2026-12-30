@@ -37,7 +37,7 @@ export function EntryForm({entry,kind:initialKind,today,openingDate,busy,write,o
   setInvalid(false);
   if(await write({action:entry?'correct':'create',entryId:id,revision:entry?.revision,kind,category,date,amountPaise:paise,donor:kind==='income'?donor:null,people:kind==='daanpeti'?people:null,notes,reason:entry?reason:undefined}))onClose();
  };
- return <form className={box+' space-y-4'} onSubmit={e=>void submit(e)} aria-label={t(entry?'finance.correct':'finance.newEntry')}>
+ return <form data-protect-draft className={box+' space-y-4'} onSubmit={e=>void submit(e)} aria-label={t(entry?'finance.correct':'finance.newEntry')}>
   <h2 className="font-bold text-app-lg">{t(entry?'finance.correct':`finance.${kind}` as const)}</h2>
   {kind==='opening'&&<p className="text-app-sm text-text-secondary">{t('finance.openingHelp')}</p>}
   {!!entry&&entry.kind!=='opening'&&<label className="block text-app-sm font-medium">{t('finance.kind')}<select className={field} value={kind} onChange={e=>{const k=e.target.value as FinanceKind;setKind(k);setCategory(financeCategories[k][0]!);}}>
@@ -58,7 +58,7 @@ export function EntryForm({entry,kind:initialKind,today,openingDate,busy,write,o
 }
 function VoidForm({entry,busy,write,onClose}:{entry:FinanceEntry;busy:boolean;write:Write;onClose:()=>void}) {
  const {t}=useLanguage();const [reason,setReason]=useState('');
- return <form className={box+' space-y-3'} onSubmit={async e=>{e.preventDefault();if(window.confirm(t('finance.confirmVoid'))&&await write({action:'void',entryId:entry.entry_id,revision:entry.revision,reason}))onClose();}}>
+ return <form data-protect-draft className={box+' space-y-3'} onSubmit={async e=>{e.preventDefault();if(window.confirm(t('finance.confirmVoid'))&&await write({action:'void',entryId:entry.entry_id,revision:entry.revision,reason}))onClose();}}>
   <h2 className="font-bold">{t('finance.void')} #{entry.entry_no}</h2><p className="text-app-sm text-text-secondary">{t('finance.voidHelp')}</p>
   <label className="block text-app-sm">{t('finance.reason')}<input className={field} maxLength={300} required value={reason} onChange={e=>setReason(e.target.value)}/></label>
   <div className="flex gap-2"><button className={btn+' text-danger'} disabled={busy}>{t('finance.void')}</button><button className={btn} type="button" onClick={onClose}>{t('common.cancel')}</button></div>
@@ -74,7 +74,7 @@ async function prepareImage(file:File) {
 }
 function ReceiptForm({entry,busy,write,onClose}:{entry:FinanceEntry;busy:boolean;write:Write;onClose:()=>void}) {
  const {t}=useLanguage();const [file,setFile]=useState<File|null>(null);const [processing,setProcessing]=useState(false);const [error,setError]=useState(false);
- return <form className={box+' space-y-3'} onSubmit={async e=>{
+ return <form data-protect-draft className={box+' space-y-3'} onSubmit={async e=>{
   e.preventDefault();if(!file||processing)return;setProcessing(true);setError(false);
   try{const data=await prepareImage(file);if(await write({action:'receipt_upload',entryId:entry.entry_id,revision:entry.revision,...data}))onClose();}catch{setError(true);}finally{setProcessing(false);}
  }}>

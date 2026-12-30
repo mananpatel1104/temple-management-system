@@ -1,5 +1,8 @@
+import {templeContentPreview} from '@config/env';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import {UiIcon,type IconName} from '@app/layout/UiIcon';
+import type {TranslationKey} from '@i18n/i18n.config';
 import type { Session } from '@supabase/supabase-js';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { useOffline } from '@app/providers/OfflineProvider';
@@ -13,7 +16,7 @@ type Entry = { change_id: number; actor_member_id: string; target_member_id: str
 type History = { entries: Entry[]; total: number };
 type LoadResult = { key: string; data?: Directory | History; denied?: boolean };
 const btn = 'rounded-xl border border-black/15 px-4 py-2.5 text-app-sm font-semibold dark:border-white/15 disabled:opacity-50';
-const panel = 'rounded-2xl border border-black/10 bg-surface-light p-4 dark:border-white/10 dark:bg-surface-dark';
+const panel = 'ssm-card';
 const input = 'w-full rounded-xl border border-black/15 bg-surface-light px-4 py-3 text-text-primary dark:border-white/15 dark:bg-surface-dark';
 
 function PermissionWorkspace({ token }: { token: string }) {
@@ -79,8 +82,7 @@ function PermissionWorkspace({ token }: { token: string }) {
         <div className="flex flex-wrap gap-2" aria-label={t('admin.title')}>
           <button className={btn+(tab==='members'?' border-saffron bg-saffron/10':'')} aria-pressed={tab==='members'} disabled={busy} onClick={() => switchTab('members')}>{t('admin.members')}</button>
           <button className={btn+(tab==='history'?' border-saffron bg-saffron/10':'')} aria-pressed={tab==='history'} disabled={busy} onClick={() => switchTab('history')}>{t('admin.history')}</button>
-          <Link to="/thal" className={btn}>{t('thalModule.open')}</Link>
-          <Link to="/money" className={btn}>{t('finance.open')}</Link>
+
           <button className={btn+' ml-auto'} disabled={busy} onClick={() => {setRetry(n => n + 1);setNotice('');setError('');}}>{t('admin.refresh')}</button>
         </div>
         {directory && <>
@@ -141,7 +143,29 @@ function PermissionWorkspace({ token }: { token: string }) {
   </>;
 }
 
-export function VerifiedAdminScreen() {
+const adminTiles:{to:string;label:TranslationKey;icon:IconName}[]=[
+ {to:'/thal',label:'thalModule.title',icon:'thal'},{to:'/money',label:'finance.title',icon:'finance'},
+ {to:'/administrator/permissions',label:'ui.permissions',icon:'shield'},
+ ...(templeContentPreview?[
+ {to:'/content-admin?kind=album',label:'nav.gallery',icon:'gallery'},
+ {to:'/content-admin?kind=darshan',label:'content.darshan',icon:'darshan'},
+ {to:'/content-admin?kind=panchang',label:'content.calendar',icon:'calendar'},
+ {to:'/content-admin?kind=library',label:'content.library',icon:'library'},
+ {to:'/content-admin?kind=yuva',label:'content.yuva',icon:'sabha'},
+ {to:'/content-admin?kind=ladies',label:'content.ladies',icon:'sabha'},
+ {to:'/content-admin?kind=announcement',label:'content.announcements',icon:'announcements'},
+ {to:'/content-admin?kind=temple_info',label:'content.info',icon:'info'},
+ {to:'/content-admin',label:'content.manage',icon:'settings'},
+ ] as {to:string;label:TranslationKey;icon:IconName}[]:[]),
+];
+function AdminDashboard({token}:{token:string}){
+ const {t}=useLanguage();const [allowed,setAllowed]=useState<boolean|null>(null);
+ useEffect(()=>{let active=true;setAllowed(null);functionsClient.post<{accessGranted:boolean}>('owner-access',{action:'check'},token).then(r=>{if(active)setAllowed(r.accessGranted===true);},()=>{if(active)setAllowed(false);});return()=>{active=false;};},[token]);
+ if(allowed===null)return <p role="status">{t('common.loading')}</p>;
+ if(!allowed)return <div className="ssm-card"><p role="alert">{t('admin.denied')}</p><Link to="/register" className="ssm-action mt-3">{t('admin.account')}</Link></div>;
+ return <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">{adminTiles.map(item=><Link to={item.to} className="ssm-card flex flex-col gap-3 justify-between min-h-[110px] hover:!border-saffron/60" key={item.to}><span className="ssm-tile-icon"><UiIcon name={item.icon}/></span><span className="flex items-center justify-between gap-1 font-semibold leading-snug break-words">{t(item.label)}<UiIcon name="chevron" size={18} className="shrink-0"/></span></Link>)}</div>;
+}
+export function VerifiedAdminScreen({permissionsOnly=false}:{permissionsOnly?:boolean}) {
   const { t } = useLanguage();
   const { isOffline } = useOffline();
   const [session, setSession] = useState<Session | null>(null);
@@ -152,12 +176,12 @@ export function VerifiedAdminScreen() {
     });
     return ()=>subscription.unsubscribe();
   },[]);
-  return <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-4 sm:py-8">
+  return <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0"><h1 className="text-app-xl font-bold">{t('admin.title')}</h1><p className="mt-1 text-app-sm text-text-secondary">{t('admin.preview')}</p></div>
+      <div className="min-w-0"><h1 className="text-app-xl font-bold">{t(permissionsOnly?'ui.permissions':'admin.title')}</h1>{!templeContentPreview&&<p className="mt-1 text-app-sm text-text-secondary">{t('admin.preview')}</p>}</div>
       <Link className={btn} to="/register">{t('admin.account')}</Link>
     </header>
     {isOffline ? <p role="status">{t('admin.online')}</p> : !ready ? <p role="status">{t('common.loading')}</p> :
-      session ? <PermissionWorkspace key={session.access_token} token={session.access_token}/> : <p role="alert">{t('admin.denied')}</p>}
+      session ? permissionsOnly?<PermissionWorkspace key={session.access_token} token={session.access_token}/>:<AdminDashboard key={session.access_token} token={session.access_token}/> : <p role="alert">{t('admin.denied')}</p>}
   </section>;
 }

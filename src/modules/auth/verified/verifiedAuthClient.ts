@@ -6,7 +6,8 @@ let client: SupabaseClient | undefined;
 
 export function getVerifiedAuthClient() {
   if (!verifiedAuthPreview) throw new Error('Account preview is disabled.');
-  return client ??= createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  if(client) return client;
+  client = createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
       flowType: 'pkce',
       storageKey: 'ssm.verified.auth.v1',
@@ -15,6 +16,16 @@ export function getVerifiedAuthClient() {
       detectSessionInUrl: true,
     },
   });
+  let lastUser:string|null = null;
+  client.auth.onAuthStateChange((event, next) => {
+    const current=next?.user.id??null;
+    if(event==='SIGNED_OUT'||(lastUser&&current!==lastUser)){
+      try{localStorage.removeItem('ssm.verified.inbox.v1');}catch{/* unavailable */}
+      if('serviceWorker' in navigator)void navigator.serviceWorker.getRegistration().then(r=>r?.pushManager?.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>null);
+    }
+    lastUser=current;
+  });
+  return client;
 }
 
 export function accountRedirect(recovery = false): string {

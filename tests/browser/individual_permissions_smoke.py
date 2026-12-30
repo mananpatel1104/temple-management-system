@@ -32,7 +32,7 @@ def mock(route):
     elif path.startswith('functions/v1/'):
         fn=path.split('/')[-1]
         if fn=='verified-account': value={'profile':{'member_id':'DEV-OWNER' if owner else 'DEV-TEST','full_name':'Test Owner' if owner else 'Test Devotee','preferred_language':'en'}}
-        elif fn=='owner-access': value={'owner':owner,'googleSession':owner,'mfaVerified':owner}
+        elif fn=='owner-access': value={'accessGranted':owner} if body.get('action')=='check' else {'owner':owner,'googleSession':owner,'mfaVerified':owner}
         elif fn=='admin-permissions':
             action=body['action']
             if action=='mine': value={'permissions':[] if owner else sorted(grants)}
@@ -77,6 +77,8 @@ with sync_playwright() as p:
     page.get_by_role('link',name='Open administration').click()
     expect(page).to_have_url(URL+'administrator')
     expect(page.get_by_role('heading',name='Temple administration')).to_be_visible()
+    page.get_by_role('link',name='Members & permissions',exact=True).click()
+    expect(page).to_have_url(URL+'administrator/permissions')
     page.get_by_role('button',name='Test Devotee',exact=False).click()
     finance=page.get_by_role('checkbox',name='Finance — view and manage cash records')
     expect(finance).not_to_be_checked()

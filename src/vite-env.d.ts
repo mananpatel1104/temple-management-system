@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_ENV: 'development' | 'staging' | 'production';
   readonly VITE_BASE_PATH: string;
   readonly VITE_AUTH_PREVIEW?: string;
+  readonly VITE_CONTENT_PREVIEW?: string;
 }
 
 interface ImportMeta {

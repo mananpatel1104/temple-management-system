@@ -1,4 +1,5 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet,useLocation } from 'react-router-dom';
+import {BackButton} from './TopBar';
 import { useOffline } from '@app/providers/OfflineProvider';
 import { useLanguage } from '@app/providers/LanguageProvider';
 
@@ -18,9 +19,11 @@ import { useLanguage } from '@app/providers/LanguageProvider';
 export function RootLayout() {
   const { isOffline } = useOffline();
   const { t } = useLanguage();
+  const { pathname }=useLocation();
+  const standalone=pathname==='/register'||pathname==='/editor-login';
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cream/40 text-app-base dark:bg-surface-dark">
+    <div className="flex min-h-dvh flex-col ssm-app text-app-base">
       {isOffline && (
         <div
           role="status"
@@ -30,7 +33,8 @@ export function RootLayout() {
         </div>
       )}
 
-      <main className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-3 py-2 sm:px-6 lg:px-8">
+        {standalone&&<div className="sticky top-0 z-30 py-2 w-fit"><BackButton/></div>}
         <Outlet />
       </main>
     </div>

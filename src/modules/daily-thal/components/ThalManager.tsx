@@ -15,7 +15,7 @@ function FamilyForm({family,write,busy,onClose}:{family:ThalFamily|null;write:Wr
     e.preventDefault();
     if(await write({action:'family_save',familyId:family?.family_id??null,familyName:name,contactName:contact,mobile,alternateMobile:alt,active}))onClose();
   };
-  return <form className={thalPanel+' space-y-3'} onSubmit={e=>void submit(e)}>
+  return <form data-protect-draft className={thalPanel+' space-y-3'} onSubmit={e=>void submit(e)}>
     <h3 className="font-bold">{t(family?'thalModule.editFamily':'thalModule.addFamily')}</h3>
     <label className="block text-app-sm">{t('thalModule.familyName')}<input className={thalField} required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
     <label className="block text-app-sm">{t('thalModule.contactName')}<input className={thalField} required maxLength={100} value={contact} onChange={e=>setContact(e.target.value)}/></label>
@@ -37,8 +37,8 @@ function FamilyLinks({family,data,write,busy}:{family:ThalFamily;data:ThalData;w
       <button className={thalButton} disabled={busy||!data.fresh_owner} onClick={()=>{if(window.confirm(t('thalModule.confirmUnlink')))void write({action:'unlink',familyId:family.family_id,memberId:link.member_id});}}>{t('thalModule.unlink')}</button>
     </div>)}
     {!data.fresh_owner&&<p className="mt-2 text-app-sm text-danger">{t('thalModule.freshRequired')}</p>}
-    {family.active&&<form className="mt-2 flex flex-wrap gap-2" onSubmit={async e=>{
-      e.preventDefault();if(window.confirm(t('thalModule.confirmLink'))&&await write({action:'link',familyId:family.family_id,memberId:member.trim()}))setMember('');
+    {family.active&&<form data-protect-draft className="mt-2 flex flex-wrap gap-2" onSubmit={async e=>{
+      e.preventDefault();const form=e.currentTarget;if(window.confirm(t('thalModule.confirmLink'))&&await write({action:'link',familyId:family.family_id,memberId:member.trim()})){setMember('');form.removeAttribute('data-unsaved');}
     }}>
       <input className={thalField+' min-w-0 flex-1'} aria-label={t('thalModule.memberId')} placeholder={t('thalModule.memberId')} required maxLength={100} value={member} onChange={e=>setMember(e.target.value)}/>
       <button className={thalButton} disabled={busy||!data.fresh_owner||!member.trim()}>{t('thalModule.link')}</button>
@@ -69,8 +69,8 @@ export function ThalFamilies({data,write,busy}:{data:ThalData;write:Write;busy:b
 function RosterRow({day,family,families,write,busy}:{day:number;family:string|null;families:ThalFamily[];write:Write;busy:boolean}) {
   const {t}=useLanguage();
   const [value,setValue]=useState(family??'');
-  return <form className="flex flex-wrap items-center gap-2 rounded-xl border border-black/10 p-3 dark:border-white/10" onSubmit={e=>{
-    e.preventDefault();if(window.confirm(t('thalModule.confirmAssignment')))void write({action:'assignment',day,familyId:value||null});
+  return <form data-protect-draft className="flex flex-wrap items-center gap-2 rounded-xl border border-black/10 p-3 dark:border-white/10" onSubmit={async e=>{
+    e.preventDefault();const form=e.currentTarget;if(window.confirm(t('thalModule.confirmAssignment'))&&await write({action:'assignment',day,familyId:value||null}))form.removeAttribute('data-unsaved');
   }}>
     <label className="flex min-w-0 flex-1 items-center gap-3">
       <span className="w-8 shrink-0 font-bold tabular-nums">{day}</span>

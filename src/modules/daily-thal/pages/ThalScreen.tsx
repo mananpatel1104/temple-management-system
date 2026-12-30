@@ -37,7 +37,7 @@ function ReplacementForm({day,yesterday,busy,write,onClose}:{day:ThalDay;yesterd
     e.preventDefault();
     if(await write({action:yesterday?'record_yesterday':'replacement',date:day.date,offering,name,mobile}))onClose();
   };
-  return <form className={thalPanel+' space-y-3'} onSubmit={e=>void submit(e)}>
+  return <form data-protect-draft className={thalPanel+' space-y-3'} onSubmit={e=>void submit(e)}>
     <h2 className="font-bold">{t(yesterday?'thalModule.recordYesterday':'thalModule.setReplacement')} · {day.date}</h2>
     <p className="text-app-sm text-text-secondary">{t(yesterday?'thalModule.previousHelp':'thalModule.replacementHelp')}</p>
     <label className="block text-app-sm">{t('thalModule.offering')}<select className={thalField} value={offering} onChange={e=>choose(e.target.value as ThalOffering)}>
@@ -172,10 +172,10 @@ export function ThalScreen() {
   const {t}=useLanguage();
   const {session,ready}=useVerifiedSession();
   const {isOffline}=useOffline();
-  return <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-4 sm:py-8">
+  return <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <div><h1 className="text-app-xl font-bold">{t('thalModule.title')}</h1><p className="text-app-sm text-text-secondary">{t('thalModule.private')}</p></div>
-      <div className="flex flex-wrap gap-2"><Link className={thalButton} to="/home">{t('nav.home')}</Link><Link className={thalButton} to="/register">{t('admin.account')}</Link></div>
+      <div className="flex flex-wrap gap-2"><Link className={thalButton} to="/register">{t('admin.account')}</Link></div>
     </header>
     {isOffline?<p role="status">{t('thalModule.online')}</p>:!ready?<p role="status">{t('common.loading')}</p>:session?<ThalWorkspace key={session.access_token} token={session.access_token}/>:<p role="alert">{t('thalModule.denied')}</p>}
   </section>;

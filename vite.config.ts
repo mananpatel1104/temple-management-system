@@ -36,6 +36,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         runtimeCaching: [],
+        importScripts: ['temple-push.js'],
       },
       devOptions: {
         enabled: false,

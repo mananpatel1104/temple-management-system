@@ -1,3 +1,6 @@
+import {templeContentPreview} from '@config/env';
+import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
+import {TempleLinks} from '@modules/temple-content/TempleHome';
 import { useTheme } from '@app/providers/ThemeProvider';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -46,6 +49,7 @@ export function MoreScreen() {
   const { theme, setTheme } = useTheme();
   const { member, editorSession, isEditorMode, hasPermission, exitEditorMode, logout } = useAuth();
   const navigate = useNavigate();
+  const {session}=useVerifiedSession();
 
   const [isChangePinOpen, setIsChangePinOpen] = useState(false);
   const [changePinError, setChangePinError] = useState<string | null>(null);
@@ -74,12 +78,13 @@ export function MoreScreen() {
   };
 
   return (
-    <section className="flex flex-1 flex-col gap-6 px-1 py-6">
-      <h1 className="text-center text-app-xl font-bold text-saffron">
+    <section className="flex flex-1 flex-col gap-4 px-0 py-1">
+      <h1 className="text-app-xl font-bold text-text-primary">
         {t('nav.more')}
       </h1>
 
-      <div className="rounded-card border border-black/10 bg-cream/40 p-4 dark:border-white/10 dark:bg-surface-dark">
+      {templeContentPreview&&<TempleLinks/>}
+      <div className="ssm-card">
         <h2 className="mb-3 text-app-base font-semibold text-text-primary">{t('settings.account')}</h2>
         {member && (
           <p className="mb-2 text-app-sm text-text-secondary">
@@ -91,10 +96,10 @@ export function MoreScreen() {
         <div className="flex flex-col gap-2">
           {!member ? (
             <>
-              <p className="text-app-sm text-text-secondary">{t('settings.guestHint')}</p>
+              {session?<p className="text-app-sm text-text-secondary break-all">{session.user.email}</p>:<p className="text-app-sm text-text-secondary">{t('settings.guestHint')}</p>}
               <button type="button" onClick={() => navigate(REGISTRATION_PATH)}
                 className="w-full rounded-card border border-saffron/40 px-4 py-3 text-left text-app-base font-semibold text-text-primary">
-                {t('settings.membership')}
+                {t(session?'ui.profile':'settings.membership')}
               </button>
             </>
           ) : !isEditorMode ? (
@@ -168,14 +173,14 @@ export function MoreScreen() {
         />
       )}
 
-      <div className="rounded-card border border-black/10 bg-cream/40 p-4 dark:border-white/10 dark:bg-surface-dark">
+      <div className="ssm-card">
         <h2 className="mb-3 text-app-base font-semibold text-text-primary">
           {t('settings.changeLanguage')}
         </h2>
         <div
           role="radiogroup"
           aria-label={t('settings.changeLanguage')}
-          className="flex flex-col gap-2"
+          className="grid grid-cols-3 gap-2"
         >
           {APP_CONFIG.supportedLanguages.map((code) => (
             <button
@@ -196,7 +201,7 @@ export function MoreScreen() {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10 dark:bg-surface-dark">
+      <div className="ssm-card">
         <h2 className="mb-3 text-app-base font-bold text-text-primary">{t('settings.appearance')}</h2>
         <div role="radiogroup" aria-label={t('settings.appearance')} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {APP_CONFIG.supportedThemes.map(option => (
