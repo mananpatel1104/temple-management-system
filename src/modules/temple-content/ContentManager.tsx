@@ -1,6 +1,7 @@
 import {functionsClient} from '@shared/lib/functionsClient';
 import {useEffect,useState,type FormEvent} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
+import {UiIcon} from '@app/layout/UiIcon';
 import {useLanguage} from '@app/providers/LanguageProvider';
 import {useOffline} from '@app/providers/OfflineProvider';
 import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
@@ -51,23 +52,23 @@ function Attendance({record,token}:{record:ContentRecord;token:string}){
  return <div><button className={button} onClick={()=>{setOpen(!open);if(!open)void load();}}>{t(k('attendance'))}</button>{open&&<form data-protect-draft className="mt-3 space-y-2" onSubmit={e=>{e.preventDefault();void load(true,e.currentTarget);}}><label>{t(k('date'))}<input className={field} type="date" max={indiaToday()} required value={date} onChange={e=>setDate(e.target.value)}/></label><label>{t(k('attendanceCount'))}<input className={field} type="number" min={0} max={10000} required value={count} onChange={e=>setCount(e.target.value)}/></label><button className={button}>{t('common.save')}</button>{failed&&<p role="alert">{t(k('saveError'))}</p>}{rows.map(r=><p key={r.meeting_date}>{r.meeting_date}: {r.attendee_count}</p>)}</form>}</div>;
 }
 function Workspace({token}:{token:string}){
- const {t}=useLanguage();const [access,setAccess]=useState<Access|null>(null);const [params,setParams]=useSearchParams();const requested=params.get('kind') as Kind;const [kind,setKind]=useState<Kind>(()=>kinds.includes(requested)?requested:'album');const [data,setData]=useState<ContentList|null>(null);const [albums,setAlbums]=useState<ContentRecord[]>([]);const [version,setVersion]=useState(0);const [offset,setOffset]=useState(0);const [form,setForm]=useState<ContentRecord|null|undefined>(undefined);const [error,setError]=useState(false);const [busy,setBusy]=useState(false);const [usage,setUsage]=useState<{storedBytes:number;budgetBytes:number}|null>(null);
- useEffect(()=>{let live=true;contentApi.access(token).then(a=>{if(live){setAccess(a);setKind(old=>canManage(a,old)?old:kinds.find(x=>canManage(a,x))??'album');}},()=>{if(live)setError(true);});return()=>{live=false;};},[token]);
- useEffect(()=>{if(!access||!canManage(access,kind))return;let live=true;setData(null);setError(false);
+ const {t}=useLanguage();const [access,setAccess]=useState<Access|null>(null);const [params,setParams]=useSearchParams();const requested=params.get('kind') as Kind;const selected=kinds.includes(requested);const kind:Kind=selected?requested:'album';const [data,setData]=useState<ContentList|null>(null);const [albums,setAlbums]=useState<ContentRecord[]>([]);const [version,setVersion]=useState(0);const [offset,setOffset]=useState(0);const [form,setForm]=useState<ContentRecord|null|undefined>(undefined);const [error,setError]=useState(false);const [busy,setBusy]=useState(false);const [usage,setUsage]=useState<{storedBytes:number;budgetBytes:number}|null>(null);
+ useEffect(()=>{let live=true;contentApi.access(token).then(a=>{if(live)setAccess(a);},()=>{if(live)setError(true);});return()=>{live=false;};},[token]);
+ useEffect(()=>{if(!selected||!access||!canManage(access,kind))return;let live=true;setData(null);setError(false);
   contentApi.list(kind,{offset},token,true).then(r=>{if(live)setData(r);},()=>{if(live)setError(true);});
   contentApi.usage(token,kind).then(r=>{if(live)setUsage(r);},()=>{if(live)setUsage(null);});
   contentApi.list('album').then(r=>{if(live)setAlbums(r.records);},()=>{if(live)setAlbums([]);});return()=>{live=false;};
- },[access,kind,offset,token,version]);
+ },[access,kind,offset,token,version,selected]);
  useEffect(()=>{const timer=window.setInterval(()=>{contentApi.access(token).then(a=>{setAccess(a);if(!canManage(a,kind)){setForm(undefined);setData(null);}},()=>{setAccess({owner:false,permissions:[]});setForm(undefined);setData(null);});},60000);return()=>clearInterval(timer);},[token,kind]);
- useEffect(()=>{if(kinds.includes(requested)){setKind(requested);setData(null);setOffset(0);setForm(undefined);}},[requested]);
  const permitted=access?kinds.filter(x=>canManage(access,x)):[];
  const refresh=()=>{setForm(undefined);setVersion(n=>n+1);};
  const change=async(r:ContentRecord)=>{if(!window.confirm(t(k('confirmChange'))))return;setBusy(true);setError(false);try{await contentApi.write(token,{action:r.state==='pending'?'finalize':r.state==='archived'?'restore':'archive',kind:r.kind,id:r.id,revision:r.revision});refresh();}catch{setError(true);}finally{setBusy(false);}};
  if(!access)return <p role="status">{t(error?k('loadError'):'common.loading')}</p>;
  if(!permitted.length)return <p role="alert">{t(k('denied'))}</p>;
- if(!canManage(access,kind))return <div className={panel}><p role="alert">{t(k('denied'))}</p><button className={button} onClick={()=>{setKind(permitted[0]!);setParams({kind:permitted[0]!},{replace:true});}}>{t('ui.chooseModule')}</button></div>;
+ if(!selected)return <nav aria-label={t('ui.chooseModule')} className="grid grid-cols-2 gap-3 sm:grid-cols-3">{permitted.map(x=><Link key={x} to={'?kind='+x} className="ssm-card flex min-h-[76px] items-center justify-between gap-2 font-semibold"><span className="break-words">{t(k(x))}</span><UiIcon name="chevron" size={18} className="shrink-0 text-saffron"/></Link>)}</nav>;
+ if(!canManage(access,kind))return <div className={panel}><p role="alert">{t(k('denied'))}</p><button className={button} onClick={()=>setParams({},{replace:true})}>{t('ui.chooseModule')}</button></div>;
  return <div className="space-y-4">
- <div className={panel+' space-y-3'}><label>{t(k('module'))}<select aria-label={t(k('module'))} className={field} value={kind} onChange={e=>{setParams({kind:e.target.value},{replace:true});}}>{permitted.map(x=><option key={x} value={x}>{t(k(x))}</option>)}</select></label>
+ <div className={panel+' space-y-3'}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-app-lg font-semibold">{t(k(kind))}</h2><Link className={button} to="/content-admin">{t('ui.chooseModule')}</Link></div>
  {usage&&<div><p className="text-app-sm text-text-secondary">{t(k('storage'))}: {(usage.storedBytes/1048576).toFixed(1)} / {(usage.budgetBytes/1048576).toFixed(0)} MB</p><progress className="w-full" value={Math.min(usage.storedBytes,usage.budgetBytes)} max={usage.budgetBytes}/></div>}
  <button className={primary} onClick={()=>setForm(null)}>{t(k('add'))}</button></div>
  {form!==undefined&&<Editor key={kind+(form?.id??'new')} kind={kind} record={form} token={token} albums={albums} onDone={refresh} onClose={()=>setForm(undefined)}/>}
@@ -79,7 +80,7 @@ function Workspace({token}:{token:string}){
  </div>;
 }
 export function ContentManager(){
- const {t}=useLanguage();const {session,ready}=useVerifiedSession();const {isOffline}=useOffline();
+ const {t}=useLanguage();const {session,ready}=useVerifiedSession();const {isOffline}=useOffline();const [params]=useSearchParams();
  return <section className="mx-auto max-w-5xl w-full space-y-4 py-4"><header className="flex justify-between items-center gap-3 flex-wrap"><h1 className="text-app-xl font-bold">{t(k('manage'))}</h1></header>
- {isOffline?<p>{t(k('online'))}</p>:!ready?<p>{t('common.loading')}</p>:session?<Workspace token={session.access_token} key={session.access_token}/>:<Link className={button} to="/register">{t('verified.signIn')}</Link>}</section>;
+ {isOffline?<p>{t(k('online'))}</p>:!ready?<p>{t('common.loading')}</p>:session?<Workspace token={session.access_token} key={session.access_token+':'+(params.get('kind')??'')}/>:<Link className={button} to="/register">{t('verified.signIn')}</Link>}</section>;
 }

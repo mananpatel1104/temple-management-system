@@ -1,6 +1,6 @@
 /* Approved transparent HD portrait with localized motion keyframes. */
 .launch-intro {
-  --intro-duration: 4500ms;
+  --intro-duration: 3000ms;
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -254,8 +254,8 @@
   100% { opacity: 1; transform: scale(1); }
 }
 @keyframes intro-credit {
-  0%, 26% { opacity: 0; transform: translateY(12px); }
-  43%, 100% { opacity: 1; transform: translateY(0); }
+  0%, 10% { opacity: 0; transform: translateY(12px); }
+  26%, 100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes intro-drift {
   0% { opacity: 0; transform: translateY(14px); }

@@ -78,3 +78,17 @@ test('consolidated migrations retain additive private records, current permissio
  assert.match(notify,/q.attempts<3/);
  assert.match(notify,/REVOKE ALL ON FUNCTION public.temple_notification_dispatch.*FROM PUBLIC,anon,authenticated/);
 });
+
+test('date navigation groups only genuine dates and never puts private record IDs in the URL',async()=>{
+ const model=await import('data:text/javascript;base64,'+Buffer.from(compile(await source('../../src/modules/temple-content/contentModel.ts'))).toString('base64'));
+ const records=['2026-12-29','2026-12-31','2026-12-29',null,'2026-02-31'].map(content_date=>({content_date}));
+ assert.deepEqual(model.darshanDates(records),['2026-12-31','2026-12-29']);
+ assert.equal(model.validRecordDate('2024-02-29'),true);
+ assert.equal(model.validRecordDate('2026-02-29'),false);
+ assert.equal(model.recordViewMarker('secret-meeting-id',true),'private');
+ assert.equal(model.recordViewId('secret-meeting-id',true,'secret-meeting-id'),null);
+ assert.equal(model.recordViewId('private',true,null),null);
+ assert.equal(model.recordViewId('private',true,'secret-meeting-id'),'secret-meeting-id');
+ assert.equal(model.recordViewMarker('public-id',false),'public-id');
+ assert.equal(model.recordViewId('public-id',false,null),'public-id');
+});

@@ -4,7 +4,7 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "support": "Temple support and account requests",
-    "purpose": "Explore Heranj’s daily Darshan, festival memories, calendar, Sabha and devotional library. Public sections are available without signing in."
+    "purpose": "The official app of Heranj Swaminarayan Mandir. Explore daily Darshan, festival memories, calendar, Sabha and devotional library. Public sections are available without signing in."
   },
   "intro": {
     "hearGreeting": "Hear greeting",
@@ -44,6 +44,11 @@
     "noSchedule": "No confirmed family"
   },
   "content": {
+    "chooseDate": "Choose a date",
+    "chooseCategory": "Choose a reading category",
+    "allPublished": "All published readings",
+    "missingItem": "Item no longer available. Go back to the list.",
+
     "playVideo": "Play in app",
     "closeVideo": "Close player",
     "attendance": "Attendance (private)",
@@ -131,6 +136,7 @@
     "finalize": "Finalize uploaded file",
     "confirmChange": "Confirm this status change?",
     "bundledLibrary": "Original devotional collection",
+    "publishedLibrary": "Temple-published readings & media",
     "cat_aarti": "Aarti",
     "cat_ram-krishna-govind": "Ram Krishna Govind",
     "cat_nitya-niyam": "Nitya Niyam",
@@ -442,7 +448,7 @@
     "browse": "Continue browsing"
   },
   "app": {
-    "name": "Shree Swaminarayan Mandir",
+    "name": "Heranj Satsang",
     "greeting": "Jay Swaminarayan"
   },
   "common": {
@@ -599,6 +605,15 @@
     "retry": "Try again"
   },
   "library": {
+    "searchAll": "Search all readings",
+    "clearSearch": "Clear",
+    "saved": "Saved readings",
+    "bookmark": "Save reading",
+    "removeBookmark": "Remove saved reading",
+    "onlineSource": "Publisher website · requires internet",
+    "officialNirnay": "Official Vadtal Nirnay app",
+
+    "reader": {"textSize": "Text size", "smaller": "Smaller text", "larger": "Larger text", "spacing": "Line spacing", "compact": "Compact", "normal": "Normal", "relaxed": "Relaxed"},
     "subtitle": "Panchang, Nirnay, prayers and devotional resources in one place.",
     "detail": {
       "backToLibrary": "Back to Library"

@@ -73,7 +73,7 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
     let active = true;
     // If the greeting asset arrives late, leave the full phrase for an explicit
     // replay instead of joining the greeting halfway through.
-    if (performance.now() - startedAt.current < 650) {
+    if (performance.now() - startedAt.current < 550) {
       void audio.play().then(() => {
         if (active) setSoundOn(true);
       }).catch(() => { if (active) setCanReplay(true); });

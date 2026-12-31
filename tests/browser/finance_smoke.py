@@ -100,6 +100,7 @@ with sync_playwright() as p:
         if donor:page.get_by_label('Donor name (optional)',exact=True).fill(donor)
         if people:page.get_by_label('People present',exact=True).fill(people)
         page.get_by_role('button',name='Save',exact=True).click()
+    page.get_by_role('button',name='Transactions',exact=True).click()
     add('Set opening cash balance','1000')
     expect(page.get_by_role('button',name='Add income')).to_be_visible()
     add('Add income','500','Test gift','Test donor')

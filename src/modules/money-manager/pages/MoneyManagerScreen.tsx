@@ -1,5 +1,6 @@
 import { useCallback,useEffect,useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link,useSearchParams } from 'react-router-dom';
+import { UiIcon } from '@app/layout/UiIcon';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { useOffline } from '@app/providers/OfflineProvider';
 import { useVerifiedSession } from '@modules/daily-thal/hooks/useVerifiedSession';
@@ -11,7 +12,10 @@ import type { FinanceData,FinanceEntry } from '../types/finance.types';
 import { box,btn } from '../components/financeStyles';
 type Tab='transactions'|'reports'|'history';
 function CashWorkspace({token}:{token:string}) {
- const {t}=useLanguage(); const [tab,setTab]=useState<Tab>('transactions');
+ const {t}=useLanguage(); const [params,setParams]=useSearchParams();
+ const requested=params.get('section');
+ const tab:Tab|null=requested==='transactions'||requested==='reports'||requested==='history'?requested:null;
+ const setTab=(v:Tab)=>setParams({section:v});
  const [offset,setOffset]=useState(0);const [retry,setRetry]=useState(0);
  const [result,setResult]=useState<{key:string;data:FinanceData|null}|null>(null);
  const [denied,setDenied]=useState(false);const [busy,setBusy]=useState(false);
@@ -55,14 +59,14 @@ function CashWorkspace({token}:{token:string}) {
  const data=current.data;
  const changeTab=(v:Tab)=>{setTab(v);setReceipt(null);setError('');setNotice('');if(v==='history')setEntryId(undefined);};
  return <>
-  <BalanceCards totals={data.all_time}/>
-  <div className="flex flex-wrap gap-2">
-   {(['transactions','reports','history'] as const).map(v=><button key={v} className={btn+(tab===v?' border-saffron/50 bg-saffron/10':'')} disabled={busy} aria-pressed={tab===v} onClick={()=>changeTab(v)}>{t(`finance.${v}` as const)}</button>)}
+  {!tab&&<BalanceCards totals={data.all_time}/>}
+  <div className={tab?"flex flex-wrap gap-2":"grid grid-cols-1 gap-3 sm:grid-cols-3"}>
+   {(['transactions','reports','history'] as const).map(v=><button key={v} className={tab?btn+(tab===v?' border-saffron/50 bg-saffron/10':''):'ssm-card flex min-h-[76px] items-center justify-between gap-2 font-semibold text-left'} disabled={busy||tab===v} aria-pressed={tab===v} onClick={()=>changeTab(v)}>{t(`finance.${v}` as const)}{!tab&&<UiIcon name="chevron" className="text-saffron"/>}</button>)}
    <button className={btn+' ml-auto'} disabled={busy} onClick={()=>{setReceipt(null);setError('');setNotice('');setRetry(n=>n+1);}}>{t('admin.refresh')}</button>
   </div>
   {error&&<div className={box+' text-danger'} role="alert">{error}</div>}
   {notice&&<p className={box+' text-success'} role="status">{notice}</p>}
-  {receipt&&<ReceiptViewer key={receipt.entry_id+'-'+receipt.revision} entry={receipt} token={token} onClose={()=>setReceipt(null)}/>}
+  {tab&&receipt&&<ReceiptViewer key={receipt.entry_id+'-'+receipt.revision} entry={receipt} token={token} onClose={()=>setReceipt(null)}/>}
   {tab==='transactions'&&<FinanceLedger data={data} busy={busy} write={write} offset={offset} setOffset={setOffset} onView={setReceipt} onHistory={id=>{setEntryId(id);setTab('history');setReceipt(null);}}/>}
   {tab==='reports'&&<FinanceReports token={token} today={data.today} onDenied={deny}/>}
   {tab==='history'&&<FinanceHistoryView key={entryId??'all'} token={token} entryId={entryId} onView={setReceipt} onAll={()=>setEntryId(undefined)} onDenied={deny}/>}

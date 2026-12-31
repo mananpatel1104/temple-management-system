@@ -26,3 +26,5 @@ testing app in a fresh incognito tab. Confirm the transparent edges,
 creator credit, subtle petal turn, blink, mouth motion and app transition.
 Test the Hear greeting button, Skip, reload and real-device pronunciation.
 No database, secrets, backend, storage or production deployment changes.
+
+Superseded for the current intro duration and recording by [Heranj Satsang release](HERANJ_SATSANG_RELEASE.md).

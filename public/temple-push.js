@@ -1,6 +1,6 @@
 // Generic notifications only. No private data, identifiers or URLs from a push payload.
 self.addEventListener('push', event => {
-  event.waitUntil(self.registration.showNotification('Shree Swaminarayan Mandir', {
+  event.waitUntil(self.registration.showNotification('Heranj Satsang', {
     body: 'You have a temple update. Open the app to view it.',
     icon: new URL('icons/icon-192x192.png', self.registration.scope).href,
     tag: 'temple-update',

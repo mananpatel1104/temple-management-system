@@ -23,7 +23,7 @@ function requireEnvVar(key: keyof ImportMetaEnv): string {
 export const env = {
   supabaseUrl: requireEnvVar('VITE_SUPABASE_URL'),
   supabaseAnonKey: requireEnvVar('VITE_SUPABASE_ANON_KEY'),
-  appName: import.meta.env.VITE_APP_NAME || 'Shree Swaminarayan Mandir',
+  appName: import.meta.env.VITE_APP_NAME || 'Heranj Satsang',
   appEnv: import.meta.env.VITE_APP_ENV || 'development',
   basePath: import.meta.env.VITE_BASE_PATH || '/',
 } as const;

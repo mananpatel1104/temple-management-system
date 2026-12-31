@@ -1,5 +1,5 @@
 export const INTRO_SESSION_KEY = 'ssm.intro.seen.v1';
-export const INTRO_DURATION_MS = 4500;
+export const INTRO_DURATION_MS = 3000;
 export const DEVELOPER_NAME = 'Manan Patel';
 export const INTRO_CREDIT_LABEL = 'Created by';
 

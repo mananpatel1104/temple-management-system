@@ -22,12 +22,13 @@ with sync_playwright() as p:
     assert intro.locator(".launch-intro__portrait").evaluate("(i)=>i.naturalHeight") == 1402
     assert intro.locator(".launch-intro__scene").evaluate("(e)=>getComputedStyle(e).maskImage") == "none"
     expect(intro.locator("video")).to_have_count(0)
-    page.wait_for_function("document.querySelector('.launch-intro audio')?.duration > 4")
-    assert page.locator(".launch-intro audio").evaluate("(a)=>a.duration >= 4.4 && a.duration <= 4.7")
-    page.wait_for_timeout(2100)
+    page.wait_for_function("document.querySelector('.launch-intro audio')?.duration > 2")
+    assert page.locator(".launch-intro audio").evaluate("(a)=>a.duration >= 2.3 && a.duration <= 2.7")
+    assert intro.evaluate("(e)=>getComputedStyle(e).getPropertyValue('--intro-duration').trim()") == "3000ms"
+    page.wait_for_timeout(800)
     if os.getenv("INTRO_SCREENSHOT_DIR"):
         page.screenshot(path=str(Path(os.environ["INTRO_SCREENSHOT_DIR"])/"intro-mobile.png"))
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(300)
     expect(intro).to_be_visible()
     expect(intro).to_have_count(0, timeout=6500)
     expect(page.get_by_role("radio", name="English", exact=True)).to_be_visible()
@@ -73,7 +74,7 @@ with sync_playwright() as p:
     page.locator(".launch-intro__sound").click()
     page.wait_for_function("document.querySelector('.launch-intro audio')?.currentTime > 0.15")
     expect(page.locator(".launch-intro--replay")).to_be_visible()
-    page.wait_for_timeout(2200)
+    page.wait_for_timeout(950)
     if os.getenv("INTRO_SCREENSHOT_DIR"):
         page.screenshot(path=str(Path(os.environ["INTRO_SCREENSHOT_DIR"])/"intro-desktop.png"))
     expect(page.locator(".launch-intro")).to_have_count(0, timeout=6500)

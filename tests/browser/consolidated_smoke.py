@@ -13,7 +13,7 @@ OWNER=session(1);DEV=session(2);VOLUNTEER=session(3)
 def item(kind,title,date=TODAY,details=None,parent=None,has_asset=False):
     return dict(id=str(uuid.uuid4()),kind=kind,title=title,content_date=date,details=details or {},parent_id=parent,has_asset=has_asset,asset_mime='image/png' if has_asset else None,asset_bytes=100 if has_asset else None,revision=1,state='published',created_at=TODAY+'T00:00:00Z',updated_at=TODAY+'T00:00:00Z')
 album=item('album','Synthetic festival album')
-records=[album,item('photo','Synthetic photo',parent=album['id'],has_asset=True,details={'download':True}),item('darshan','Synthetic Darshan',has_asset=True),item('ladies','Synthetic ladies gathering',details={'time':'17:00','location':'Test hall','weekly':True}),item('yuva','Restricted test meeting',date='2027-01-02',details={'time':'19:00','weekly':True,'url':'https://meet.google.com/abc-defg-hij'}),item('panchang','Synthetic Panchang',details={'source':'test only','tithi':'Test tithi','paksha':'Test paksha','maas':'Test month'}),item('library','Synthetic devotional text',details={'category':'granths','language':'original','source':'test only','body':'Sample testing text'})]
+records=[album,item('photo','Synthetic photo',parent=album['id'],has_asset=True,details={'download':True}),item('darshan','Synthetic Darshan',has_asset=True),item('ladies','Synthetic ladies gathering',details={'time':'17:00','location':'Test hall','weekly':True}),item('yuva','Restricted test meeting',date='2027-01-02',details={'time':'19:00','weekly':True,'url':'https://meet.google.com/abc-defg-hij'}),item('panchang','Synthetic Panchang',details={'source':'test only','tithi':'Test tithi','paksha':'Test paksha','maas':'Test month'}),item('announcement','Synthetic announcement',details={'body':'Test announcement details'}),item('library','Synthetic devotional text',details={'category':'granths','language':'original','source':'test only','body':'Sample testing text'})]
 prefs={'categories':['festival','thal','sabha','announcements'],'quiet_start':'22:00:00','quiet_end':'07:00:00','push_enabled':False}
 notice={'id':str(uuid.uuid4()),'category':'thal','event_key':'private-test-marker','target_date':TODAY,'created_at':TODAY+'T00:00:00Z','read_at':None}
 PIXEL='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ncX8AAAAASUVORK5CYII='
@@ -41,6 +41,12 @@ def mock(route):
         if (kind in ('yuva','yuva_recording') or action!='list') and not owner:send(status=403);return
         if action in ('list','manage_list'):
             rows=[r for r in records if r['kind']==kind and (action=='manage_list' or r['state']=='published') and (not body.get('parentId') or r['parent_id']==body['parentId'])]
+            if body.get('category'):rows=[r for r in rows if r['details'].get('category')==body['category']]
+            if body.get('search'):
+                q=body['search'].lower()
+                rows=[r for r in rows if q in r['title'].lower() or q in r['details'].get('body','').lower()]
+            if body.get('from'):rows=[r for r in rows if r['content_date']>=body['from']]
+            if body.get('to'):rows=[r for r in rows if r['content_date']<=body['to']]
             send({'records':rows,'total':len(rows),'today':TODAY});return
         if action=='usage':send({'storedBytes':1024,'budgetBytes':734003200});return
         if action=='create':
@@ -74,11 +80,50 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Back',exact=True).click();expect(page.get_by_label('Year',exact=True)).to_have_value('2026')
     page.get_by_role('button',name='Back',exact=True).click();expect(page).to_have_url(URL+'home')
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.goto(URL+'darshan');page.get_by_role('button',name=TODAY,exact=True).click()
+    expect(page).to_have_url(re.compile('date='+TODAY))
+    page.get_by_role('button',name='View photo: Synthetic Darshan').click()
+    expect(page).to_have_url(re.compile('view='))
+    page.get_by_role('button',name='Back',exact=True).click();expect(page).to_have_url(re.compile('date='+TODAY+'$'))
+    page.get_by_role('button',name='Back',exact=True).click();expect(page).to_have_url(URL+'darshan')
+    page.goto(URL+'announcements');assert page.get_by_text('Test announcement details').count()==0
+    page.get_by_role('button',name=re.compile('Synthetic announcement')).click();expect(page.get_by_text('Test announcement details')).to_be_visible()
+    page.get_by_role('button',name='Back',exact=True).click();assert page.get_by_text('Test announcement details').count()==0
     page.goto(URL+'calendar');expect(page.get_by_text('Synthetic Panchang')).to_be_visible()
     page.goto(URL+'sabha');expect(page.get_by_text('Synthetic ladies gathering')).to_be_visible();page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();expect(page.get_by_text('Only selected members',exact=False)).to_be_visible();assert page.get_by_text('Restricted test meeting').count()==0
-    page.goto(URL+'devotional-library');expect(page.get_by_text('Synthetic devotional text')).to_be_visible();page.get_by_role('button',name='Save offline',exact=True).click();page.evaluate("window.dispatchEvent(new Event('offline'))");expect(page.get_by_text('Sample testing text')).to_be_visible()
+    page.goto(URL+'library');page.get_by_role('searchbox',name='Search all readings').fill('Synthetic devotional');page.get_by_role('button',name=re.compile('Synthetic devotional text')).click();expect(page.get_by_text('Sample testing text')).to_be_visible();page.get_by_role('button',name='Save offline',exact=True).click();page.evaluate("window.dispatchEvent(new Event('offline'))");expect(page.get_by_text('Sample testing text')).to_be_visible()
+    # Original Gujarati readings are public and bundled, even after going offline.
+    page.goto(URL+'devotional-library?category=aarti');expect(page).to_have_url(URL+'library/aarti')
+    for category,count in [('aarti',1),('ram-krishna-govind',1),('nitya-niyam',6),('janmangal',2)]:
+        page.goto(URL+'library/'+category)
+        links=page.locator('a[href*="/library/'+category+'/"]')
+        expect(links).to_have_count(count)
+        assert page.locator('article[lang=gu]').count()==0
+        links.first.click()
+        expect(page.locator('article[lang=gu]')).to_have_count(1)
+        reading=page.locator('article[lang=gu] p').first
+        if not page.get_by_role('button',name='Larger text').is_enabled():page.get_by_role('button',name='Smaller text').click()
+        size=reading.evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)")
+        page.get_by_role('button',name='Larger text').click()
+        assert reading.evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)")>size
+        page.get_by_role('button',name='Back',exact=True).click()
+        expect(page).to_have_url(URL+'library/'+category)
+        expect(links).to_have_count(count)
+    links.first.click()
+    page.evaluate("window.dispatchEvent(new Event('offline'))");expect(page.locator('article[lang=gu]')).to_have_count(1)
+    page.goto(URL+'library');expect(page.get_by_role('button',name=re.compile('Aarti'))).to_be_visible()
+    page.get_by_role('button',name=re.compile('Nitya Niyam')).click()
+    expect(page).to_have_url(URL+'library/nitya-niyam')
+    assert page.get_by_text(re.compile(r'\.(txt|docx)$')).count()==0
+    page.locator('a[href*="/library/nitya-niyam/"]').first.click()
+    page.get_by_role('link',name='Calendar',exact=True).click()
+    page.get_by_role('link',name='Library',exact=True).click()
+    page.get_by_role('button',name='Back',exact=True).click();expect(page).to_have_url(URL+'home')
+    page.goto(URL+'library/granths');expect(page.locator('a[href="https://www.vadtalmandir.org/vachnamrut/vachnamrut_book/"]')).to_be_visible()
+    page.goto(URL+'gallery');assert page.get_by_role('button',name='Daily Darshan',exact=True).count()==0
+    page.goto(URL+'gallery?tab=darshan');expect(page).to_have_url(URL+'darshan')
     if os.getenv('PRODUCTION_RELEASE_SMOKE')=='1':
-        for legacy,destination in [('editor-login','register'),('library','devotional-library'),('library/granths','devotional-library'),('gallery/album/old-id','gallery'),('announcements/old-id','announcements'),('live-darshan','darshan?tab=live_darshan'),('notifications','temple-inbox')]:
+        for legacy,destination in [('editor-login','register'),('devotional-library?category=granths','library/granths'),('gallery/album/old-id','gallery'),('announcements/old-id','announcements'),('live-darshan','darshan?tab=live_darshan'),('notifications','temple-inbox')]:
             page.goto(URL+legacy);expect(page).to_have_url(URL+destination)
         page.goto(URL+'register');expect(page.get_by_text('Sign in to access your devotee account and assigned features.')).to_be_visible()
         expect(page.get_by_role('button',name='Continue with Google')).to_be_visible()
@@ -100,11 +145,11 @@ with sync_playwright() as p:
     page.goto(URL+'sabha');page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();expect(page.get_by_text('Unable to load records',exact=False)).to_be_visible();assert page.get_by_text('Restricted test meeting').count()==0
     ordinary.close()
     ctx,page=open_for(OWNER)
-    page.goto(URL+'sabha');page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();expect(page.get_by_text('Restricted test meeting')).to_be_visible();expect(page.get_by_role('link',name='Join Google Meet')).to_be_visible()
+    page.goto(URL+'sabha');page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();page.get_by_role('button',name=re.compile('Restricted test meeting')).click();expect(page.get_by_role('link',name='Join Google Meet')).to_be_visible();assert 'view=private' in page.url
     page.goto(URL+'administrator');expect(page.get_by_role('link',name='Members & permissions')).to_be_visible()
     if os.getenv('UI_SCREENSHOT_DIR'):page.screenshot(path=os.path.join(os.environ['UI_SCREENSHOT_DIR'],'admin-desktop.png'))
-    page.get_by_role('link',name='Manage temple content',exact=True).click();expect(page.get_by_text('Storage usage',exact=False)).to_be_visible()
-    page.get_by_label('Content module').select_option('event');page.get_by_role('button',name='Add record').click();page.get_by_label('Title',exact=True).fill('Synthetic new event')
+    page.get_by_role('link',name='Manage temple content',exact=True).click();page.get_by_role('link',name='Heranj events',exact=True).click();expect(page.get_by_text('Storage usage',exact=False)).to_be_visible()
+    page.get_by_role('button',name='Add record').click();page.get_by_label('Title',exact=True).fill('Synthetic new event')
     page.once('dialog',lambda d:d.dismiss());page.get_by_role('button',name='Back',exact=True).click()
     expect(page.get_by_label('Title',exact=True)).to_have_value('Synthetic new event')
     page.get_by_label('Location',exact=True).fill('Test hall');page.get_by_label('Time (India)',exact=True).fill('18:00');page.get_by_role('button',name='Save',exact=True).click()

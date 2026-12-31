@@ -1,50 +1,32 @@
-import {Link} from 'react-router-dom';
+import {Link,Navigate,useSearchParams} from 'react-router-dom';
 import {templeContentPreview} from '@config/env';
-import { useLanguage } from '@app/providers/LanguageProvider';
-import { LibraryCategoryCard } from '@modules/library/components/LibraryCategoryCard';
-import { LIBRARY_CATEGORIES } from '@modules/library/config/libraryCategories.config';
+import {useLanguage} from '@app/providers/LanguageProvider';
+import {UiIcon} from '@app/layout/UiIcon';
+import {LibraryCategoryCard} from '../components/LibraryCategoryCard';
+import {LIBRARY_CATEGORIES} from '../config/libraryCategories.config';
+import {UnifiedCatalogue} from '../components/UnifiedCatalogue';
 
-/**
- * Library Home Screen (SRS Chapter 9 — Library Module; SRS 9.3 Library
- * Home Screen; SDD 8.1 MainLayout > RouteOutlet > LibraryScreen ->
- * ReaderComponent). Bottom Nav "Library" destination.
- *
- * Renders the Library categories in the order defined by
- * `LIBRARY_CATEGORIES`. As finalized in Task 7D, that order is: Aarti,
- * Ram Krishna Govind, Nitya Niyam, Janmangal, Official Vadtal Panchang,
- * Official Vadtal Nirnay, Kirtans, Granths, Stotra & Prarthana. This
- * supersedes the original SRS 9.3 ordering (which pinned Panchang and
- * Nirnay first). The order lives in libraryCategories.config.ts, the
- * single source of truth this screen renders from.
- *
- * This is the category-selection screen only — no devotional content
- * (Aarti/Kirtan/Stotra text, Panchang/Nirnay data, Granths) lives here or
- * is bundled into it. Every category currently routes to a "Coming Soon"
- * detail state (see LibraryCategoryScreen) since no reader, Panchang/
- * Nirnay data service, or verified content set has been built yet for any
- * of them — including Kirtans and Granths, which stay Coming Soon by
- * standing decision even once other categories gain real content.
- */
-export function LibraryScreen() {
-  const { t } = useLanguage();
-
-  return (
-    <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-app-xl font-bold text-text-primary">
-          {t('nav.library')}
-        </h1>
-        <p className="mt-1 text-app-base text-text-secondary">
-          {t('library.subtitle')}
-        </p>
-      </header>
-
-      {templeContentPreview&&<Link className="rounded-xl border border-saffron/40 p-4 font-semibold" to="/devotional-library">{t('content.library')}</Link>}
-      <section aria-label={t('nav.library')} className="flex flex-col gap-3">
-        {LIBRARY_CATEGORIES.map((category) => (
-          <LibraryCategoryCard key={category.id} category={category} />
-        ))}
-      </section>
-    </div>
-  );
+export function LibraryScreen(){
+ const {t}=useLanguage();
+ const [params,setParams]=useSearchParams();
+ // Compatibility for old /devotional-library?category= links; there is only one library.
+ const category=LIBRARY_CATEGORIES.find(c=>c.id===params.get('category')&&!['panchang','nirnay'].includes(c.id));
+ if(category){const next=new URLSearchParams(params);next.delete('category');return <Navigate replace to={'/library/'+category.path+(next.size?'?'+next:'')}/>;}
+ const search=(params.get('search')??'').slice(0,150);
+ const saved=params.get('saved')==='1';
+ const detail=params.has('view');
+ const results=!!search.trim()||saved||detail||params.get('category')==='all';
+ const update=(value:string)=>setParams(value?{search:value}:{},{replace:true});
+ return <section className="mx-auto w-full max-w-4xl space-y-4">
+  <h1 className="text-app-xl font-bold">{t(saved?'library.saved':'nav.library')}</h1>
+  {!saved&&!detail&&<div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-surface-light p-3 dark:border-white/10">
+   <UiIcon name="library" className="shrink-0 text-saffron"/>
+   <input type="search" value={search} maxLength={150} onChange={e=>update(e.target.value)} aria-label={t('library.searchAll')} placeholder={t('library.searchAll')} className="min-w-0 flex-1 bg-transparent text-app-base outline-none"/>
+   {search&&<button className="ssm-action" onClick={()=>update('')}>{t('library.clearSearch')}</button>}
+  </div>}
+  {results?<UnifiedCatalogue/>:<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+   {LIBRARY_CATEGORIES.filter(c=>!templeContentPreview||!['panchang','nirnay'].includes(c.id)).map(category=><LibraryCategoryCard key={category.id} category={category}/>)}
+   <Link to="/library?saved=1" className="ssm-tile min-h-[106px] p-3"><span className="ssm-tile-icon"><UiIcon name="library"/></span><span className="text-app-base">{t('library.saved')}</span></Link>
+  </div>}
+ </section>;
 }

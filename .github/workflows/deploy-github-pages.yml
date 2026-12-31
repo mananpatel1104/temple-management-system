@@ -46,7 +46,7 @@ jobs:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_APP_NAME: 'Shree Swaminarayan Mandir'
+          VITE_APP_NAME: 'Heranj Satsang'
           VITE_APP_ENV: production
           VITE_VERIFIED_RELEASE: enabled
         run: |
