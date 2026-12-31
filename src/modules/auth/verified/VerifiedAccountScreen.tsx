@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PolicyLinks } from '@app/legal/PolicyLinks';
 import type { Session } from '@supabase/supabase-js';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { isProduction } from '@config/env';
@@ -202,6 +203,7 @@ export function VerifiedAccountScreen() {
         {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'text-app-sm text-danger' : 'text-app-sm text-text-secondary'}>{message}</p>}
       </div>
       <button className={secondary} disabled={busy} onClick={() => navigate(HOME_PATH)}>{t('verified.browse')}</button>
+      <PolicyLinks />
     </section>
   );
 }

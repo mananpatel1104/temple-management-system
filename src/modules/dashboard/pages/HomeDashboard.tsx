@@ -1,4 +1,5 @@
 import {templeContentPreview} from '@config/env';
+import { PolicyLinks } from '@app/legal/PolicyLinks';
 import {TempleHome} from '@modules/temple-content/TempleHome';
 import { FinanceShortcut } from '@modules/money-manager/components/FinanceShortcut';
 import { ThalShortcut } from '@modules/daily-thal/components/ThalShortcut';
@@ -41,6 +42,7 @@ export function HomeDashboard() {
         </div>
       </section>}
       {!templeContentPreview&&<SpiritualQuoteSection/>}
+      <PolicyLinks />
     </div>
   );
 }

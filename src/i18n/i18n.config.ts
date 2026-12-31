@@ -24,6 +24,11 @@ export const translationResources: Record<SupportedLanguage, typeof en> = {
 };
 
 export type TranslationKey =
+  | 'legal.links'
+  | 'legal.privacy'
+  | 'legal.terms'
+  | 'legal.support'
+  | 'legal.purpose'
   | 'intro.label'
   | 'intro.portrait'
   | 'intro.hearGreeting'

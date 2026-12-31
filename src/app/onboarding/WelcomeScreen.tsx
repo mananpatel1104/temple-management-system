@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PolicyLinks } from '@app/legal/PolicyLinks';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { HOME_PATH } from '@app/router/routes.config';
@@ -61,6 +62,7 @@ export function WelcomeScreen() {
         <p className="mx-auto max-w-xs text-app-base text-text-secondary">
           {t('welcome.message')}
         </p>
+        <p className="mx-auto max-w-sm text-app-sm text-text-secondary">{t('legal.purpose')}</p>
       </div>
 
       <fieldset className="w-full max-w-xs space-y-3">
@@ -94,6 +96,7 @@ export function WelcomeScreen() {
       >
         {t('welcome.continue')}
       </button>
+      <PolicyLinks />
     </div>
   );
 }

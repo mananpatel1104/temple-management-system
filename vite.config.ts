@@ -29,7 +29,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,mp3}'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/supabase\//],
+        navigateFallbackDenylist: [/^\/supabase\//, /\/(?:privacy-policy|terms-of-service)\.html(?:\?|$)/],
         // Precache the application shell only. Never intercept private API or
         // signed attachment requests in an origin-wide runtime cache.
         cleanupOutdatedCaches: true,
