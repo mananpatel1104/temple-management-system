@@ -27,7 +27,7 @@ export default defineConfig({
       ],
       manifest: false, // manifest.webmanifest is authored manually in /public
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,mp3}'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/supabase\//],
         // Precache the application shell only. Never intercept private API or

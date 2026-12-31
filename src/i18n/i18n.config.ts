@@ -24,6 +24,12 @@ export const translationResources: Record<SupportedLanguage, typeof en> = {
 };
 
 export type TranslationKey =
+  | 'intro.label'
+  | 'intro.portrait'
+  | 'intro.hearGreeting'
+  | 'intro.developed'
+  | 'intro.skip'
+  | 'intro.about'
   | 'ui.back'
   | 'ui.discard'
   | 'ui.explore'

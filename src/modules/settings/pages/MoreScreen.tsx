@@ -1,3 +1,4 @@
+import {DEVELOPER_NAME} from '@app/intro/introModel';
 import {templeContentPreview} from '@config/env';
 import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
 import {TempleLinks} from '@modules/temple-content/TempleHome';
@@ -212,6 +213,11 @@ export function MoreScreen() {
           ))}
         </div>
       </div>
+      <section className="ssm-card" aria-labelledby="about-app-title">
+        <h2 id="about-app-title" className="mb-2 text-app-base font-semibold">{t('intro.about')}</h2>
+        <p className="text-app-sm text-text-secondary">{t('intro.developed')}</p>
+        <p className="font-semibold">{DEVELOPER_NAME}</p>
+      </section>
       <p className="text-center text-app-sm text-text-secondary">
         {t('settings.languageSectionHint')}
       </p>

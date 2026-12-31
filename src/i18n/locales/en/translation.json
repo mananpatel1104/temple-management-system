@@ -1,4 +1,12 @@
 {
+  "intro": {
+    "hearGreeting": "Hear greeting",
+    "label": "App introduction",
+    "portrait": "Ghanshyam Maharaj",
+    "developed": "Designed & developed by",
+    "skip": "Skip",
+    "about": "About the app"
+  },
   "ui": {
     "back": "Back",
     "discard": "Discard unsaved changes and go back?",
