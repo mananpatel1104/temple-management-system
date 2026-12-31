@@ -1,4 +1,5 @@
-import { env } from '@config/env';
+import { env, isProduction } from '@config/env';
+import { isVerifiedFunction } from '@config/releaseMode';
 
 /**
  * Thin client for calling this project's Supabase Edge Functions
@@ -48,6 +49,9 @@ async function callFunction<T>(
     query?: Record<string, string | undefined>;
   } = {},
 ): Promise<T> {
+  if (isProduction && !isVerifiedFunction(name)) {
+    throw new ApiError('Legacy API is not available in this release.', 'LEGACY_DISABLED', 403);
+  }
   const { method = 'POST', body, sessionToken, query } = options;
 
   let url = functionUrl(name);

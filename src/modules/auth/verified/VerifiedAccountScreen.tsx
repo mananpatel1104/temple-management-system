@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { useLanguage } from '@app/providers/LanguageProvider';
+import { isProduction } from '@config/env';
 import { HOME_PATH } from '@app/router/routes.config';
 import { accountRedirect, getVerifiedAuthClient, verifiedAccount, type VerifiedProfile } from './verifiedAuthClient';
 
@@ -124,7 +125,7 @@ export function VerifiedAccountScreen() {
       <div className="text-center">
         <img className="mx-auto mb-4 h-20 w-20 rounded-full" src={import.meta.env.BASE_URL + 'icons/icon-144x144.png'} alt="" />
         <h1 className="text-app-xl font-bold text-text-primary">{t('verified.title')}</h1>
-        <p className="mt-2 text-app-sm text-text-secondary">{t('verified.preview')}</p>
+        <p className="mt-2 text-app-sm text-text-secondary">{t(isProduction?'verified.production':'verified.preview')}</p>
       </div>
       <div className="space-y-4 rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10 dark:bg-surface-dark">
         {!ready ? <p role="status">{t('common.loading')}</p>
@@ -153,7 +154,7 @@ export function VerifiedAccountScreen() {
               <p className="break-all text-app-sm text-text-secondary">{session.user.email}</p>
               {!verified ? <p role="status">{t('verified.checkEmail')}</p>
                 : !currentProfile ? <p role="status">{t('common.loading')}</p>
-                  : currentProfile.failed ? <><p role="alert">{t('verified.profileUnavailable')}</p><button className={secondary} onClick={() => setRetry(n => n + 1)}>{t('common.retry')}</button></>
+                  : currentProfile.failed ? <><p role="alert">{t(isProduction?'verified.productionUnavailable':'verified.profileUnavailable')}</p><button className={secondary} onClick={() => setRetry(n => n + 1)}>{t('common.retry')}</button></>
                     : currentProfile.profile ? <div className="space-y-2">
                       <p className="font-semibold">{currentProfile.profile.full_name}</p>
                       <p className="text-app-sm">{currentProfile.profile.member_id}</p>

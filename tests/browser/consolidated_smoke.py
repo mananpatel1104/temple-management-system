@@ -58,7 +58,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'],headless=True)
     def open_for(s=None,mobile=False):
         ctx=browser.new_context(viewport={'width':390 if mobile else 1280,'height':844 if mobile else 900});ctx.route('https://example.supabase.co/**',mock)
-        page=ctx.new_page();page.goto(URL);page.get_by_role('radio',name='English',exact=True).click();page.locator('button').last.click();expect(page).to_have_url(URL+'home')
+        page=ctx.new_page();page.add_init_script("sessionStorage.setItem('ssm.intro.seen.v1', '1')");page.goto(URL);page.get_by_role('radio',name='English',exact=True).click();page.locator('button').last.click();expect(page).to_have_url(URL+'home')
         if s:page.evaluate('(s)=>localStorage.setItem("ssm.verified.auth.v1",JSON.stringify(s))',s)
         return ctx,page
     guest,page=open_for(mobile=True)
@@ -77,6 +77,11 @@ with sync_playwright() as p:
     page.goto(URL+'calendar');expect(page.get_by_text('Synthetic Panchang')).to_be_visible()
     page.goto(URL+'sabha');expect(page.get_by_text('Synthetic ladies gathering')).to_be_visible();page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();expect(page.get_by_text('Only selected members',exact=False)).to_be_visible();assert page.get_by_text('Restricted test meeting').count()==0
     page.goto(URL+'devotional-library');expect(page.get_by_text('Synthetic devotional text')).to_be_visible();page.get_by_role('button',name='Save offline',exact=True).click();page.evaluate("window.dispatchEvent(new Event('offline'))");expect(page.get_by_text('Sample testing text')).to_be_visible()
+    if os.getenv('PRODUCTION_RELEASE_SMOKE')=='1':
+        for legacy,destination in [('editor-login','register'),('library','devotional-library'),('library/granths','devotional-library'),('gallery/album/old-id','gallery'),('announcements/old-id','announcements'),('live-darshan','darshan?tab=live_darshan'),('notifications','temple-inbox')]:
+            page.goto(URL+legacy);expect(page).to_have_url(URL+destination)
+        page.goto(URL+'register');expect(page.get_by_text('Sign in to access your devotee account and assigned features.')).to_be_visible()
+        expect(page.get_by_role('button',name='Continue with Google')).to_be_visible()
     guest.close()
     volunteer_ctx,page=open_for(VOLUNTEER,mobile=True);page.goto(URL+'home')
     expect(page.get_by_role('heading',name='Today’s Thal')).to_be_visible()

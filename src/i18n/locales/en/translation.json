@@ -389,6 +389,8 @@
   },
   "owner": {
     "title": "Administrator security preview",
+    "productionTitle": "Administrator security",
+    "production": "Administrative access requires your verified Google account and authenticator.",
     "preview": "Test access only. Verified administration and Thal previews are enabled separately; other private modules remain disabled.",
     "googleRequired": "Sign out and sign in using Continue with Google to continue.",
     "verified": "Google and authenticator verification confirmed.",
@@ -410,6 +412,8 @@
   },
   "verified": {
     "title": "Devotee account",
+    "production": "Sign in to access your devotee account and assigned features.",
+    "productionUnavailable": "Profile unavailable. Check your connection and try again.",
     "preview": "Local account preview. Private modules and administration are not enabled.",
     "email": "Email address",
     "password": "Password",

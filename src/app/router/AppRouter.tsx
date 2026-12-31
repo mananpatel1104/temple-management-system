@@ -1,6 +1,6 @@
 import { ContentPage } from '@modules/temple-content/ContentPublic';
 import { useParams } from 'react-router-dom';
-import { verifiedAuthPreview, templeContentPreview } from '@config/env';
+import { verifiedAuthPreview, templeContentPreview, isProduction } from '@config/env';
 import { VerifiedAdminScreen } from '@modules/admin/verified/VerifiedAdminScreen';
 import { VerifiedAccountScreen } from '@modules/auth/verified/VerifiedAccountScreen';
 import { useAuth } from '@modules/auth/context/AuthContext';
@@ -63,9 +63,10 @@ export function AppRouter() {
               <Route path={REGISTRATION_PATH.slice(1)} element={verifiedAuthPreview ? <VerifiedAccountScreen /> : <RegistrationScreen />} />
             </Route>
 
-            <Route element={<RequireRegistered />}>
-              <Route path={EDITOR_LOGIN_PATH.slice(1)} element={<EditorLoginScreen />} />
-            </Route>
+            {isProduction ? <Route path={EDITOR_LOGIN_PATH.slice(1)} element={<Navigate to={REGISTRATION_PATH} replace/>}/> :
+              <Route element={<RequireRegistered />}>
+                <Route path={EDITOR_LOGIN_PATH.slice(1)} element={<EditorLoginScreen />} />
+              </Route>}
 
             <Route element={<MainLayout />}>
               <Route path="content-admin" element={templeContentPreview ? <ContentManager/> : <Navigate to="/home" replace/>}/>
@@ -75,7 +76,7 @@ export function AppRouter() {
 
               <Route path="administrator/permissions" element={verifiedAuthPreview ? <VerifiedAdminScreen permissionsOnly /> : <Navigate to={REGISTRATION_PATH} replace />} />
               {appRoutes.map(({ path, component: Component }) => (
-                <Route key={path} path={path} element={templeContentPreview&&path==='gallery'?<ContentPage section="gallery"/>:templeContentPreview&&path==='announcements'?<ContentPage section="announcements"/>:<Component />} />
+                <Route key={path} path={path} element={templeContentPreview&&path==='gallery'?<ContentPage section="gallery"/>:templeContentPreview&&path==='announcements'?<ContentPage section="announcements"/>:isProduction&&path==='library'?<Navigate to="/devotional-library" replace/>:<Component />} />
               ))}
               {templeContentPreview&&<>
               <Route path="darshan" element={<ContentPage section="darshan"/>}/>
@@ -86,6 +87,16 @@ export function AppRouter() {
               <Route path="memories/:id" element={<MemoryAlbum/>}/>
               <Route path="temple-inbox" element={<TempleInbox/>}/>
               </>}
+              {isProduction ? <>
+                <Route path="library/:categoryId" element={<Navigate to="/devotional-library" replace/>}/>
+                <Route path="gallery/:albumType" element={<Navigate to="/gallery" replace/>}/>
+                <Route path="gallery/album/:albumId" element={<Navigate to="/gallery" replace/>}/>
+                <Route path="announcements/:id" element={<Navigate to="/announcements" replace/>}/>
+                <Route path="live-darshan" element={<Navigate to="/darshan?tab=live_darshan" replace/>}/>
+                <Route path="notifications" element={<Navigate to="/temple-inbox" replace/>}/>
+                <Route path={MEMBER_MANAGEMENT_PATH.slice(1)} element={<Navigate to="/administrator/permissions" replace/>}/>
+                <Route path={AUDIT_LOG_PATH.slice(1)} element={<Navigate to="/administrator" replace/>}/>
+              </> : <>
               <Route path="library/:categoryId" element={<LibraryCategoryScreen />} />
               <Route path="gallery/:albumType" element={<GalleryAlbumListScreen />} />
               <Route path="gallery/album/:albumId" element={<GalleryAlbumDetailScreen />} />
@@ -100,6 +111,7 @@ export function AppRouter() {
                   <Route path={AUDIT_LOG_PATH.slice(1)} element={<AuditLogScreen />} />
                 </Route>
               </Route>
+              </>}
             </Route>
           </Route>
 

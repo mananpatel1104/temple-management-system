@@ -67,7 +67,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: process.env.VITE_APP_ENV !== 'production',
     chunkSizeWarningLimit: 900,
   },
 });

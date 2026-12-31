@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
+import { isProduction } from '@config/env';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { functionsClient } from '@shared/lib/functionsClient';
 import { getVerifiedAuthClient } from './verifiedAuthClient';
@@ -82,9 +83,9 @@ export function OwnerSecurityPanel({ session }: { session: Session }) {
   if (!result) return <button className={button} onClick={() => setRetry(n => n + 1)}>{t('owner.retry')}</button>;
   if (!result.owner) return null;
   return (
-    <section className="space-y-3 rounded-2xl border border-saffron/50 p-4" aria-label={t('owner.title')}>
-      <h2 className="font-semibold">{t('owner.title')}</h2>
-      <p className="text-app-sm text-text-secondary">{t('owner.preview')}</p>
+    <section className="space-y-3 rounded-2xl border border-saffron/50 p-4" aria-label={t(isProduction?'owner.productionTitle':'owner.title')}>
+      <h2 className="font-semibold">{t(isProduction?'owner.productionTitle':'owner.title')}</h2>
+      <p className="text-app-sm text-text-secondary">{t(isProduction?'owner.production':'owner.preview')}</p>
       {!result.googleSession ? <p role="status">{t('owner.googleRequired')}</p> : <>
         {result.mfaVerified ? <>
           <p className="text-app-sm font-semibold" role="status">{t('owner.verified')}</p>
