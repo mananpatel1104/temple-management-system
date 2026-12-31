@@ -24,12 +24,13 @@ export async function requireEditorSession(req: Request): Promise<
     .from('members')
     .select('account_status, roles(role_key)')
     .eq('member_id', claims.sub)
+    .eq('is_deleted', false)
     .maybeSingle();
 
   // deno-lint-ignore no-explicit-any
   const roleKey = (member as any)?.roles?.role_key as string | undefined;
 
-  if (!member || member.account_status !== 'active' || !roleKey) {
+  if (!member || member.account_status !== 'active' || !roleKey || roleKey === 'devotee' || roleKey !== claims.role) {
     return { ok: false, reason: 'account_not_active' };
   }
 

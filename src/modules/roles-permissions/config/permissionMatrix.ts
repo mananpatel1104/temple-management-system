@@ -38,6 +38,7 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
     view_own_profile: ALL_ROLES,
     view_member_names_directory: ALL_ROLES,
     view_full_member_database: ['supreme_administrator'],
+    issue_notification_code: ['supreme_administrator'],
     search_members: ['supreme_administrator'],
     view_mobile_numbers: ['supreme_administrator'],
     view_private_notes: ['supreme_administrator'],
@@ -113,8 +114,8 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
   // see that file's comments for the full 10.9/FR-LIVE-009 rationale.
   live_darshan: {
     view: ALL_ROLES,
-    view_saturday_schedule: ['shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'],
-    edit_saturday_schedule: ['shreeji_yuvak_mandal_head', 'supreme_administrator'],
+    view_saturday_schedule: ['supreme_administrator'],
+    edit_saturday_schedule: ['supreme_administrator'],
     configure_stream: ['supreme_administrator'],
     manage_archive: ['supreme_administrator'],
   },

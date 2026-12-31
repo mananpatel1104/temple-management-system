@@ -1,3 +1,5 @@
+import { resolveReleaseMode } from './releaseMode';
+
 /**
  * Central, validated access point for environment variables.
  *
@@ -25,6 +27,18 @@ export const env = {
   appEnv: import.meta.env.VITE_APP_ENV || 'development',
   basePath: import.meta.env.VITE_BASE_PATH || '/',
 } as const;
+
+// Production requires an explicit verified release, never a fallback to the
+// legacy registration/PIN system. Keep these names for existing consumers.
+const release = resolveReleaseMode({
+  appEnv: env.appEnv,
+  host: window.location.hostname,
+  release: import.meta.env.VITE_VERIFIED_RELEASE,
+  authPreview: import.meta.env.VITE_AUTH_PREVIEW,
+  contentPreview: import.meta.env.VITE_CONTENT_PREVIEW,
+});
+export const verifiedAuthPreview = release.verifiedAuth;
+export const templeContentPreview = release.templeContent;
 
 export const isProduction = env.appEnv === 'production';
 export const isDevelopment = env.appEnv === 'development';

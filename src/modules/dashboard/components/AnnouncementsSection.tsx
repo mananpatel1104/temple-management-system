@@ -1,96 +1,73 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
+import { useOffline } from '@app/providers/OfflineProvider';
 import { useAuth } from '@modules/auth/context/AuthContext';
 import { announcementService } from '@modules/announcements/services/announcementService';
 import type { AnnouncementSummary } from '@modules/dashboard/types/dashboard.types';
-import { DashboardCard } from './DashboardCard';
 
-interface AnnouncementsSectionProps {
-  /**
-   * Role-filtered, newest-first (FR-DASH-014/015). Optional — when
-   * omitted (the normal case, see HomeDashboard.tsx), this component
-   * fetches it itself from the now-implemented Announcements module
-   * (Task 10B, SRS Chapter 12) via announcementService, honoring the
-   * exact same server-side VisibilityResolver as the full Announcements
-   * screen. Passing the prop explicitly (e.g. in a test) skips that
-   * fetch and renders the given list as-is.
-   */
-  announcements?: AnnouncementSummary[];
-}
+interface AnnouncementsSectionProps { announcements?: AnnouncementSummary[] }
 
-/**
- * Announcements Section (SRS 8.10, FR-DASH-014/015). "View All" always
- * navigates to the real Announcements screen (Task 10B).
- */
 export function AnnouncementsSection({ announcements: announcementsProp }: AnnouncementsSectionProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { editorSession } = useAuth();
-  const navigate = useNavigate();
-
+  const { isOffline } = useOffline();
   const [fetched, setFetched] = useState<AnnouncementSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(announcementsProp === undefined);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>(announcementsProp ? 'ready' : 'loading');
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     if (announcementsProp !== undefined) return;
     let cancelled = false;
-    setIsLoading(true);
-    announcementService
-      .list({ view: 'active', limit: 5 }, editorSession?.sessionToken)
-      .then((result) => {
+    setState('loading');
+    setFetched([]);
+    void announcementService.list({ view: 'active', limit: 5 }, editorSession?.sessionToken)
+      .then(result => {
         if (cancelled) return;
-        setFetched(
-          result.announcements.map((a) => ({
-            id: a.announcement_id,
-            title: a.title,
-            publishedAt: new Date(a.publish_at).toLocaleDateString(),
-            priority: a.priority,
-          })),
-        );
+        setFetched(result.announcements.map(a => ({
+          id: a.announcement_id, title: a.title, publishedAt: a.publish_at, priority: a.priority,
+        })));
+        setState('ready');
       })
-      .catch(() => {
-        // Dashboard summary is best-effort — the full Announcements
-        // screen (via "View All") surfaces load errors properly; this
-        // card just falls back to its empty state on failure.
-        if (!cancelled) setFetched([]);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [announcementsProp, editorSession?.sessionToken]);
+      .catch(() => { if (!cancelled) setState('error'); });
+    return () => { cancelled = true; };
+  }, [announcementsProp, editorSession?.sessionToken, isOffline, retry]);
 
   const announcements = announcementsProp ?? fetched;
+  const displayState = announcementsProp !== undefined ? 'ready' : state;
+  const formatDate = (value: string) => Number.isFinite(Date.parse(value))
+    ? new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(value)) : '';
 
   return (
-    <DashboardCard title={t('nav.announcements')}>
-      {isLoading ? (
-        <p className="text-app-sm text-text-secondary">{t('common.loading')}</p>
-      ) : announcements.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {announcements.map((item) => (
-            <li key={item.id} className="text-app-sm text-text-primary">
-              {item.title}
-              <span className="ml-2 text-text-secondary">{item.publishedAt}</span>
+    <section className="flex min-w-0 flex-1 flex-col rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10 dark:bg-surface-dark">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-app-lg font-bold text-text-primary">{t('nav.announcements')}</h2>
+        <Link to="/announcements" className="inline-flex items-center gap-1 rounded-xl px-2 text-app-sm font-semibold text-text-primary hover:bg-cream">{t('dashboard.announcements.viewAll')} <span aria-hidden="true">→</span></Link>
+      </div>
+      {displayState === 'loading' ? (
+        <p role="status" className="py-4 text-app-sm text-text-secondary">{t('common.loading')}</p>
+      ) : displayState === 'error' ? (
+        <div className="py-2">
+          <p role="status" className="text-app-sm text-text-secondary">{t('dashboard.announcements.loadError')}</p>
+          <button type="button" onClick={() => setRetry(n => n + 1)} className="mt-2 rounded-xl border border-saffron/50 px-4 text-sm font-semibold text-text-primary">{t('dashboard.retry')}</button>
+        </div>
+      ) : announcements.length ? (
+        <ul className="divide-y divide-black/10 dark:divide-white/10">
+          {announcements.map(item => (
+            <li key={item.id}>
+              <Link to={`/announcements/${encodeURIComponent(item.id)}`} className="flex min-w-0 items-start gap-3 rounded-lg px-1 py-3 hover:bg-cream/50">
+                <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.priority === 'high' ? 'bg-danger' : 'bg-saffron'}`} />
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-app-sm font-semibold text-text-primary">{item.title}</span>
+                  {formatDate(item.publishedAt) && <span className="mt-1 block text-xs text-text-secondary">{formatDate(item.publishedAt)}</span>}
+                  {item.priority === 'high' && <span className="mt-1 block text-xs font-semibold text-danger">{t('dashboard.announcements.important')}</span>}
+                </span>
+                <span aria-hidden="true" className="text-text-secondary">›</span>
+              </Link>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-app-sm text-text-secondary">
-          {t('dashboard.announcements.empty')}
-        </p>
-      )}
-
-      <button
-        type="button"
-        onClick={() => navigate('/announcements')}
-        className="mt-3 text-app-sm font-semibold text-saffron"
-      >
-        {t('dashboard.announcements.viewAll')}
-      </button>
-    </DashboardCard>
+      ) : <p className="py-3 text-app-sm text-text-secondary">{t('dashboard.announcements.empty')}</p>}
+    </section>
   );
 }

@@ -4,10 +4,11 @@ import type { AppNotification } from '../types/notification.types';
 interface NotificationCardProps {
   notification: AppNotification;
   onSelect: () => void;
+  disabled?: boolean;
 }
 
 /** SRS 24.16: "Each notification card shall display Icon, Title, Time, Status (Read/Unread)." */
-export function NotificationCard({ notification, onSelect }: NotificationCardProps) {
+export function NotificationCard({ notification, onSelect, disabled }: NotificationCardProps) {
   const { t } = useLanguage();
   const isUnread = !notification.is_read;
 
@@ -15,6 +16,7 @@ export function NotificationCard({ notification, onSelect }: NotificationCardPro
     <button
       type="button"
       onClick={onSelect}
+      disabled={disabled}
       aria-label={notification.title}
       className={`flex w-full items-start gap-3 rounded-card border p-4 text-left shadow-[var(--shadow-card)] ${
         isUnread

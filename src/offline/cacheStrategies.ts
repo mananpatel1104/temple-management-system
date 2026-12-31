@@ -58,7 +58,7 @@ function metadataCacheKey(key: string): Request {
 export async function cacheGalleryImage(id: string | null | undefined, url: string | null | undefined): Promise<void> {
   if (!isCacheStorageAvailable() || !id || !url) return;
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) return;
     const cache = await caches.open(GALLERY_IMAGE_CACHE);
     await cache.put(imageCacheKey(id), response);
@@ -125,8 +125,8 @@ export async function getCachedGalleryMetadata<T>(key: string): Promise<T | null
  * offline availability, so those correctly continue to require the
  * network.
  */
-const ANNOUNCEMENTS_METADATA_CACHE = 'announcements-metadata-cache-v1';
-const ANNOUNCEMENTS_ATTACHMENT_CACHE = 'announcements-attachment-cache-v1';
+const ANNOUNCEMENTS_METADATA_CACHE = 'announcements-public-metadata-v2';
+const ANNOUNCEMENTS_ATTACHMENT_CACHE = 'announcements-public-attachment-v2';
 const ANNOUNCEMENTS_CACHE_ORIGIN = 'https://announcements-offline-cache.local';
 
 function announcementMetadataCacheKey(key: string): Request {
@@ -169,7 +169,7 @@ export async function cacheAnnouncementAttachment(
 ): Promise<void> {
   if (!isCacheStorageAvailable() || !id || !url) return;
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) return;
     const cache = await caches.open(ANNOUNCEMENTS_ATTACHMENT_CACHE);
     await cache.put(announcementAttachmentCacheKey(id), response);
@@ -191,96 +191,14 @@ export async function getCachedAnnouncementAttachmentUrl(id: string | null | und
   }
 }
 
-/**
- * Notification offline cache (Task 10C; SRS 12.14-style offline
- * behaviour applied to Notifications — SDD 5.4/23.17). Same
- * "opportunistic cache on success, fall back to cache on network
- * failure" JSON-metadata-only strategy as Announcements above; there is
- * no attachment/binary content to mirror for notifications. Mutations
- * (Mark as Read) never read or write this cache — SRS 12.14's "new
- * announcements, synchronization ... unavailable [offline]" principle
- * applies equally here, so marking as read still correctly requires the
- * network; only previously-fetched notification lists remain viewable
- * offline.
- */
-const NOTIFICATIONS_METADATA_CACHE = 'notifications-metadata-cache-v1';
-const NOTIFICATIONS_CACHE_ORIGIN = 'https://notifications-offline-cache.local';
-
-function notificationsMetadataCacheKey(key: string): Request {
-  return new Request(`${NOTIFICATIONS_CACHE_ORIGIN}/meta/${encodeURIComponent(key)}`);
-}
-
-export async function cacheNotificationsMetadata<T>(key: string, data: T): Promise<void> {
+// Old versions stored role-scoped data in origin-wide plaintext caches.
+// These names are deliberately never read by the new implementation.
+export async function purgeLegacyPrivateCaches(): Promise<void> {
   if (!isCacheStorageAvailable()) return;
-  try {
-    const cache = await caches.open(NOTIFICATIONS_METADATA_CACHE);
-    const response = new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json' },
-    });
-    await cache.put(notificationsMetadataCacheKey(key), response);
-  } catch {
-    // Best-effort only.
-  }
-}
-
-export async function getCachedNotificationsMetadata<T>(key: string): Promise<T | null> {
-  if (!isCacheStorageAvailable()) return null;
-  try {
-    const cache = await caches.open(NOTIFICATIONS_METADATA_CACHE);
-    const response = await cache.match(notificationsMetadataCacheKey(key));
-    if (!response) return null;
-    return (await response.json()) as T;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Live Darshan & Katha offline cache (Task 10D; SRS 10.8). SRS 10.8 is
- * explicit that Live Darshan/Live Katha/Katha Archive *playback*
- * require the internet — it does NOT say the Katha Archive *listing*
- * or the Saturday Katha schedule must also be unavailable offline, and
- * the task brief allows caching "previously available Katha/archive
- * information" — so, same "opportunistic cache on success, fall back
- * to cache on network failure" JSON-metadata-only strategy as
- * Announcements/Notifications above. Live status (getStatus) is
- * intentionally NOT cached here: a stale cached LIVE/OFFLINE flag would
- * mislead a devotee into either missing a real broadcast or trying to
- * "watch" a stream that both requires the network AND has since ended —
- * the live-darshan screen instead shows the offline message immediately
- * when isOffline is true, without attempting (or serving a cached
- * answer to) a status call at all. Mutations (configureStream/
- * updateSaturdaySchedule/createArchiveEntry/removeArchiveEntry) never
- * read or write this cache.
- */
-const LIVE_DARSHAN_METADATA_CACHE = 'live-darshan-metadata-cache-v1';
-const LIVE_DARSHAN_CACHE_ORIGIN = 'https://live-darshan-offline-cache.local';
-
-function liveDarshanMetadataCacheKey(key: string): Request {
-  return new Request(`${LIVE_DARSHAN_CACHE_ORIGIN}/meta/${encodeURIComponent(key)}`);
-}
-
-export async function cacheLiveDarshanMetadata<T>(key: string, data: T): Promise<void> {
-  if (!isCacheStorageAvailable()) return;
-  try {
-    const cache = await caches.open(LIVE_DARSHAN_METADATA_CACHE);
-    const response = new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json' },
-    });
-    await cache.put(liveDarshanMetadataCacheKey(key), response);
-  } catch {
-    // Best-effort only.
-  }
-}
-
-export async function getCachedLiveDarshanMetadata<T>(key: string): Promise<T | null> {
-  if (!isCacheStorageAvailable()) return null;
-  try {
-    const cache = await caches.open(LIVE_DARSHAN_METADATA_CACHE);
-    const response = await cache.match(liveDarshanMetadataCacheKey(key));
-    if (!response) return null;
-    return (await response.json()) as T;
-  } catch {
-    return null;
-  }
+  await Promise.allSettled([
+    'notifications-metadata-cache-v1', 'announcements-metadata-cache-v1',
+    'announcements-attachment-cache-v1', 'live-darshan-metadata-cache-v1',
+    'live-darshan-public-metadata-v2',
+    'supabase-runtime-cache', 'static-assets-cache',
+  ].map(name => caches.delete(name)));
 }

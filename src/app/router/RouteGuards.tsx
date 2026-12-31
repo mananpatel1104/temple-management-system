@@ -14,24 +14,13 @@ export function RequireLanguageSelected() {
   return hasSelectedLanguage ? <Outlet /> : <Navigate to="/" replace />;
 }
 
-/**
- * Returning devotees skip the Welcome Screen entirely (SRS: "Returning
- * users are taken directly to the Home Dashboard. No registration screen
- * is shown again.") Redirects straight to Home once language selection
- * is complete; if registration (Task 9) is not yet complete,
- * RequireRegistered (below) catches it and sends the devotee to the
- * Registration Screen instead.
- */
+/** Returning visitors skip language selection, whether registered or guests. */
 export function RedirectIfLanguageSelected() {
   const { hasSelectedLanguage } = useLanguage();
   return hasSelectedLanguage ? <Navigate to={HOME_PATH} replace /> : <Outlet />;
 }
 
-/**
- * FR-AUTH-005: "The registration process does not repeat unless the
- * user logs out, clears application data, or uninstalls." Gates every
- * post-Welcome route on whether a local member identity already exists.
- */
+/** Gate the legacy personal/editor routes, not public spiritual content. */
 export function RequireRegistered() {
   const { isRegistered } = useAuth();
   return isRegistered ? <Outlet /> : <Navigate to={REGISTRATION_PATH} replace />;

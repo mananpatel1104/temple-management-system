@@ -19,7 +19,8 @@ module.exports = {
     'dev-dist',
     'node_modules',
     '.eslintrc.cjs',
-    'vite.config.ts',
+    // Supabase Edge Functions run in Deno; validate separately with npm run lint:backend.
+    'supabase/functions/**',
     'coverage',
   ],
   parser: '@typescript-eslint/parser',
@@ -47,6 +48,6 @@ module.exports = {
       { prefer: 'type-imports' },
     ],
     'react/prop-types': 'off',
-    'no-console': ['warn', { allow: ['warn', 'error'] }],
+    'no-console': ['warn', { allow: ['info', 'warn', 'error'] }],
   },
 };

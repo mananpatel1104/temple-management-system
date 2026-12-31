@@ -107,6 +107,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Context providers intentionally co-locate their consumer hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useLanguage(): LanguageContextValue {
   const ctx = useContext(LanguageContext);
   if (!ctx) {

@@ -52,6 +52,8 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Context providers intentionally co-locate their consumer hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useOffline(): OfflineContextValue {
   const ctx = useContext(OfflineContext);
   if (!ctx) {

@@ -74,6 +74,7 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
     view_own_profile: ['devotee', 'bhakti_mandal_head', 'shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'],
     view_member_names_directory: ['devotee', 'bhakti_mandal_head', 'shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'], // FR-MEM-003 (name only)
     view_full_member_database: ['supreme_administrator'], // FR-MEM-005
+    issue_notification_code: ['supreme_administrator'],
     search_members: ['supreme_administrator'], // FR-MEM-011
     view_mobile_numbers: ['supreme_administrator'], // FR-MEM-003
     view_private_notes: ['supreme_administrator'], // FR-MEM-004
@@ -191,8 +192,8 @@ export const PERMISSION_MATRIX: Record<ModuleKey, ActionTable> = {
   // actions, not read-visibility-by-role.
   live_darshan: {
     view: ALL_ROLES,
-    view_saturday_schedule: ['shreeji_yuvak_mandal_head', 'trustee', 'supreme_administrator'], // FR-LIVE-009
-    edit_saturday_schedule: ['shreeji_yuvak_mandal_head', 'supreme_administrator'], // 10.9 "Edit Saturday Schedule"
+    view_saturday_schedule: ['supreme_administrator'], // FR-LIVE-009
+    edit_saturday_schedule: ['supreme_administrator'], // 10.9 "Edit Saturday Schedule"
     configure_stream: ['supreme_administrator'], // 10.9 "Change Stream Link"
     manage_archive: ['supreme_administrator'], // 10.9 "Remove Archive" + FR-LIVE-012 "archive"
   },

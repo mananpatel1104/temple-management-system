@@ -1,3 +1,4 @@
+import { NotificationActivationForm } from '@modules/notifications/components/NotificationActivationForm';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
@@ -28,6 +29,7 @@ export function RegistrationScreen() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
+  const [recover, setRecover] = useState(false);
   const [fullName, setFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function RegistrationScreen() {
         </p>
       </div>
 
-      <form
+      {recover ? <div className="w-full max-w-xs"><NotificationActivationForm /></div> : <form
         onSubmit={handleSubmit}
         className="w-full max-w-xs space-y-4"
         noValidate
@@ -150,7 +152,9 @@ export function RegistrationScreen() {
         >
           {isSubmitting ? t('common.loading') : t('registration.continue')}
         </button>
-      </form>
+      </form>}
+      <button type="button" className="text-saffron underline" onClick={() => setRecover(!recover)}>{t(recover ? 'registration.continue' : 'notificationPrivacy.recover')}</button>
+      <button type="button" className="w-full max-w-xs rounded-card border border-saffron/40 px-4 py-3 text-text-primary" onClick={() => navigate(HOME_PATH, { replace: true })}>{t('registration.continueAsGuest')}</button>
     </div>
   );
 }

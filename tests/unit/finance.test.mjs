@@ -1,0 +1,114 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+const source=p=>readFile(new URL(p,import.meta.url),'utf8');
+const moduleFrom=async path=>{
+ const code=ts.transpileModule(await source(path),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+};
+test('Finance Edge authenticates exact bearer, scopes all operations, validates integer paise and brokers private receipts',async()=>{
+ const id='00000000-0000-4000-8000-000000000001',sid='00000000-0000-4000-8000-000000000002',entry='00000000-0000-4000-8000-000000000003';
+ const now=Math.floor(Date.now()/1000);
+ const seg=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+ const token=(claims={})=>seg({alg:'synthetic'})+'.'+seg({sub:id,role:'authenticated',exp:now+3600,session_id:sid,aal:'aal2',amr:[{method:'oauth',timestamp:now},{method:'totp',timestamp:now}],...claims})+'.synthetic';
+ let accepted=token(),enabled=true,denied=false,attachError=null,confirmed=true;
+ const calls=[],uploads=[],removals=[],downloads=[];
+ const image=Buffer.from([255,216,255,224,1,2,255,217]);
+ const bucket={
+  upload:async(path,bytes,options)=>{uploads.push({path,bytes,options});return {error:null};},
+  remove:async(paths)=>{removals.push(paths);return {error:null};},
+  download:async(path)=>{downloads.push(path);return {data:new Blob([image],{type:'image/jpeg'}),error:null};},
+ };
+ const admin={auth:{getUser:async bearer=>({data:{user:bearer===accepted?{id,role:'authenticated',email:'test@example.test',email_confirmed_at:confirmed?'2026-12-30':null}:null},error:bearer!==accepted})},
+  rpc:async(fn,args)=>{calls.push([fn,args]);if(denied)return {error:{code:'42501'}};
+   if(args.p_action==='receipt_prepare')return {data:{ready:true}};
+   if(args.p_action==='receipt_attach'&&attachError)return {error:attachError};
+   if(args.p_action==='receipt_get')return {data:{path:entry+'/00000000-0000-4000-8000-000000000004.jpg',mime:'image/jpeg'}};
+   return {data:{changed:true,allowed:true},error:null};},storage:{from:name=>{assert.equal(name,'finance-receipts');return bucket;}}};
+ const respond=(status,data)=>new Response(JSON.stringify(data),{status});
+ const shim=`let handler;const Deno={env:{get:()=>flag()?'enabled':null},serve:fn=>handler=fn};const getSupabaseAdmin=()=>admin,corsHeaders={};const jsonError=(message,code='400',status=Number(code))=>respond(status,{message}),jsonSuccess=data=>respond(200,data);`;
+ const helper=(await source('../../supabase/functions/_shared/verifiedSessionClaims.ts')).replace('export function','function');
+ const code=(await source('../../supabase/functions/finance/index.ts')).replace(/^import .*;\s*$/gm,'');
+ const compiled=ts.transpileModule(shim+helper+code,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ const handler=new Function('admin','respond','flag',compiled+'\nreturn handler;')(admin,respond,()=>enabled);
+ const req=(body,bearer=accepted)=>handler(new Request('https://example.test/finance',{method:'POST',headers:bearer?{Authorization:'Bearer '+bearer}:{},body:JSON.stringify(body)}));
+ enabled=false;assert.equal((await req({action:'access'})).status,403);enabled=true;
+ assert.equal((await req({action:'access'},'')).status,401);
+ confirmed=false;assert.equal((await req({action:'summary'})).status,401);confirmed=true;
+ assert.equal((await req({action:'summary'},token({sub:'wrong'}))).status,401);
+ assert.equal(calls.length,0);
+ const base={action:'create',entryId:entry,kind:'opening',category:'opening',date:'2026-12-30',amountPaise:250000};
+ assert.equal((await req({...base,amountPaise:25.5})).status,400);
+ assert.equal((await req({...base,amountPaise:-1})).status,400);
+ assert.equal((await req({...base,kind:'expense',category:'utilities',notes:''})).status,400);
+ assert.equal((await req({...base,kind:'daanpeti',category:'daanpeti',people:''})).status,400);
+ assert.equal((await req({...base,action:'correct',revision:1,reason:''})).status,400);
+ assert.equal((await req({...base,actor:'forged',p_owner_mfa:false,receipt_path:'forged'})).status,200);
+ assert.deepEqual(calls.at(-1),['finance_preview',{p_actor:id,p_session:sid,p_owner_mfa:true,p_action:'create',p_input:{entryId:entry,kind:'opening',category:'opening',date:'2026-12-30',amountPaise:250000,donor:null,people:null,notes:null}}]);
+ accepted=token({aal:'aal1',amr:[{method:'password',timestamp:now}]});assert.equal((await req({action:'report',from:'2026-12-01',to:'2026-12-30',actor:'x'})).status,200);
+ assert.equal(calls.at(-1)[1].p_owner_mfa,false);
+ denied=true;
+ assert.equal((await req({action:'history'})).status,403);
+ assert.equal((await req({action:'receipt_upload',entryId:entry,revision:1,mime:'image/jpeg',image:image.toString('base64')})).status,403);
+ assert.equal(uploads.length,0);
+ assert.equal((await req({action:'receipt_get',entryId:entry,revision:1})).status,403);
+ assert.equal(downloads.length,0);denied=false;
+ assert.equal((await req({action:'receipt_upload',entryId:entry,revision:1,mime:'image/jpeg',image:Buffer.from('not an image').toString('base64')})).status,400);
+ assert.equal((await req({action:'receipt_attach',entryId:entry,revision:1,path:'forged'})).status,400);
+ const upload={action:'receipt_upload',entryId:entry,revision:1,mime:'image/jpeg',image:image.toString('base64'),path:'forged'};
+ assert.equal((await req(upload)).status,200);assert.equal(uploads.length,1);
+ assert.match(uploads[0].path,new RegExp('^'+entry+'/[0-9a-f-]{36}\\.jpg$'));
+ assert.equal(calls.at(-1)[1].p_input.path,uploads[0].path);
+ attachError={code:'P0001',message:'stale_entry'};assert.equal((await req(upload)).status,409);assert.deepEqual(removals[0],[uploads[1].path]);
+ attachError={code:'unknown'};assert.equal((await req(upload)).status,500);assert.equal(removals.length,1);
+ attachError=null;
+ const photo=await req({action:'receipt_get',entryId:entry,revision:1,path:'forged'});
+ assert.equal(photo.status,200);assert.equal((await photo.json()).image,image.toString('base64'));assert.equal(downloads.length,1);
+});
+test('Finance database migration preserves private append-only revisions, RLS, permission gate, old balances and atomic negative-cash rejection',async()=>{
+ const s=await source('../../supabase/migrations/0017_private_cash_manager.sql');
+ assert.match(s,/BEGIN;[\s\S]*COMMIT;/);
+ assert.equal((s.match(/ENABLE ROW LEVEL SECURITY/g)||[]).length,2);
+ assert.match(s,/finance_single_opening[\s\S]*WHERE kind='opening'/);
+ assert.match(s,/CHECK\(kind<>'opening' OR NOT voided\)/);
+ assert.match(s,/JOIN auth.sessions s ON s.id=p_session AND s.user_id=u.id/);
+ assert.match(s,/public.verified_member_has_permission\(p_actor,p_session,'finance.manage'\)/);
+ assert.match(s,/v_is_designated AND NOT v_owner/);
+ assert.match(s,/pg_advisory_xact_lock\(170017\)/);
+ assert.match(s,/sum\(delta\) OVER\(ORDER BY entry_date ROWS UNBOUNDED PRECEDING\)/);
+ assert.match(s,/WHERE running<0\) THEN RAISE EXCEPTION 'negative_balance'/);
+ assert.match(s,/entry_date<v_start/);
+ assert.match(s,/revision\)\:\:integer IS DISTINCT FROM v_old.revision|\(p_input->>'revision'\)::integer IS DISTINCT FROM v_old.revision/);
+ assert.match(s,/PERFORM temple_private.finance_assert_ledger\(\);[\s\S]*INSERT INTO temple_private.finance_changes/);
+ assert.match(s,/before_data jsonb,[\s\S]*after_data jsonb NOT NULL/);
+ assert.match(s,/p_data-'receipt_path'-'receipt_mime'/);
+ assert.match(s,/CREATE POLICY finance_receipts_no_client_access ON storage.objects AS RESTRICTIVE FOR ALL TO anon,authenticated/);
+ assert.match(s,/'finance-receipts','finance-receipts',false,3145728/);
+ assert.match(s,/REVOKE ALL ON FUNCTION public.finance_preview\(uuid,uuid,boolean,text,jsonb\) FROM PUBLIC,anon,authenticated/);
+ assert.doesNotMatch(s,/DELETE FROM temple_private.finance_entries|DELETE FROM temple_private.finance_changes|UPDATE temple_private.finance_changes|DROP TABLE|DISABLE ROW LEVEL SECURITY/);
+});
+test('Cash amount parsing is exact in paise and reports handle calendar periods',async()=>{
+ const {toPaise,money,reportRange}=await moduleFrom('../../src/modules/money-manager/services/financeValues.ts');
+ assert.equal(toPaise('1.01'),101);assert.equal(toPaise('0.10'),10);assert.equal(toPaise('1234567.89'),123456789);
+ assert.equal(toPaise('0'),0);assert.equal(toPaise('1.001'),null);assert.equal(toPaise('1e3'),null);assert.equal(toPaise('-5'),null);
+ assert.equal(toPaise('1000000000.00'),100000000000);assert.equal(toPaise('1000000000.01'),null);
+ assert.match(money(123456789,'en'),/12,34,567\.89/);
+ assert.deepEqual(reportRange('month','2024-02','2026-12-30'),{from:'2024-02-01',to:'2024-02-29'});
+ assert.deepEqual(reportRange('year','2026','2026-12-30'),{from:'2026-01-01',to:'2026-12-30'});
+ assert.deepEqual(reportRange('all','','2026-12-30'),{from:null,to:null});
+});
+test('Excel export stores user text as inline strings, preserves Unicode and amounts; PDF has valid xref offsets',async()=>{
+ const {buildXlsx,pdfFromImages}=await moduleFrom('../../src/modules/money-manager/services/reportFiles.ts');
+ const zip=Buffer.from(buildXlsx([['ગુજરાતી','हिन्दी','<unsafe>&','=1+1',123.45]]));
+ assert.equal(zip.readUInt32LE(0),0x04034b50);assert.equal(zip.readUInt32LE(zip.length-22),0x06054b50);
+ const sheet=zip.toString('utf8');
+ assert.match(sheet,/ગુજરાતી/);assert.match(sheet,/हिन्दी/);assert.match(sheet,/&lt;unsafe&gt;&amp;/);
+ assert.match(sheet,/t="inlineStr"><is><t xml:space="preserve">=1\+1<\/t>/);
+ assert.match(sheet,/<c r="E1"><v>123\.45<\/v><\/c>/);assert.doesNotMatch(sheet,/<f>/);
+ const pdf=Buffer.from(pdfFromImages([{bytes:new Uint8Array([255,216,255,217]),width:1,height:1}]));
+ const text=pdf.toString('latin1');assert.match(text,/^%PDF-1.4/);assert.match(text,/\/Count 1/);
+ const start=Number(text.match(/startxref\n(\d+)/)[1]);assert.equal(text.slice(start,start+4),'xref');
+ const entries=text.slice(start).split('\n').slice(3,8);
+ entries.forEach((line,i)=>assert.equal(text.slice(Number(line.slice(0,10)),Number(line.slice(0,10))+7),(i+1)+' 0 obj'));
+});

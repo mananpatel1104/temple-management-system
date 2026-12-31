@@ -44,3 +44,28 @@
     outline-offset: 2px;
   }
 }
+
+/* Shared devotional shell and controls. Real photos only; no fabricated shrine image. */
+@layer components {
+ .ssm-app { background: rgb(var(--color-cream)); }
+ .ssm-topbar { @apply sticky top-0 z-30 flex items-center justify-between gap-2 -mx-3 px-3 py-2 mb-3 backdrop-blur sm:-mx-6 sm:px-6 lg:mx-0 lg:px-5 lg:mb-4 lg:rounded-2xl; background: rgb(var(--color-surface-light) / .96); border-bottom: 1px solid rgb(var(--color-text-primary) / .08); }
+ .ssm-icon-button { @apply inline-flex items-center justify-center h-11 w-11 rounded-xl; color: rgb(var(--color-text-primary)); }
+ .ssm-icon-button:hover { background: rgb(var(--color-saffron) / .12); }
+ .ssm-shell { @apply flex flex-1 min-w-0 flex-col lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-6 lg:items-start; }
+ .ssm-page { @apply flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8; }
+ .ssm-navigation { @apply fixed inset-x-0 bottom-0 z-40 pb-safe-bottom backdrop-blur lg:sticky lg:top-20 lg:z-20 lg:rounded-2xl lg:p-3; background: rgb(var(--color-surface-light) / .97); border:1px solid rgb(var(--color-text-primary) / .09); }
+ .ssm-nav-grid { @apply mx-auto grid grid-cols-5 gap-0.5 px-1 py-1 lg:flex lg:flex-col lg:gap-1 lg:p-0; }
+ .ssm-nav-link { @apply flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center rounded-xl font-medium lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2 lg:text-left text-xs lg:text-sm; color:rgb(var(--color-text-secondary)); }
+ .ssm-nav-icon { @apply flex h-8 w-10 items-center justify-center rounded-xl shrink-0; }
+ .ssm-nav-link:hover { background:rgb(var(--color-saffron)/.08); }
+ .ssm-nav-active { color:rgb(var(--color-text-primary)); font-weight:700; }
+ .ssm-nav-active .ssm-nav-icon { background:rgb(var(--color-saffron)/.22); color:rgb(var(--color-text-primary)); }
+ .ssm-card { @apply rounded-2xl p-4 min-w-0; background:rgb(var(--color-surface-light)); border:1px solid rgb(var(--color-text-primary)/.09); box-shadow:0 2px 6px rgb(60 38 12 / .035); }
+ .ssm-tile { @apply flex flex-col items-center justify-center gap-2 text-center min-w-0 rounded-xl p-2 text-sm font-semibold; background:rgb(var(--color-surface-light)); border:1px solid rgb(var(--color-text-primary)/.08); }
+ .ssm-tile:hover { border-color:rgb(var(--color-saffron)/.8); background:rgb(var(--color-saffron)/.06); }
+ .ssm-tile-icon { @apply h-10 w-10 rounded-xl flex items-center justify-center; background:rgb(var(--color-saffron)/.14); color:rgb(var(--color-text-primary)); }
+ .ssm-section-title { @apply text-lg font-bold leading-snug; }
+ .ssm-action { @apply inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold; background:rgb(var(--color-saffron)/.14); color:rgb(var(--color-text-primary)); }
+ .ssm-action:hover { background:rgb(var(--color-saffron)/.24); }
+ .ssm-primary { @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2.5 text-sm font-bold; background:rgb(var(--color-saffron)); color:#2b2118; }
+}

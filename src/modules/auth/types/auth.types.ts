@@ -10,6 +10,7 @@ export interface StoredMember {
   preferredLanguage: SupportedLanguage;
   role: RoleKey;
   registrationDate: string;
+  notificationCredential?: string;
 }
 
 /** An active editor session (FR-AUTH-007, SDD 4.1 SessionStore). */
@@ -37,6 +38,7 @@ export interface RegisterResponse {
   preferred_language: SupportedLanguage;
   role: RoleKey;
   registration_date: string;
+  notification_credential?: string;
 }
 
 export interface EditorLoginRequest {

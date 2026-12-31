@@ -56,13 +56,15 @@ export const announcementService = {
         { action: 'list', ...params },
         sessionToken,
       );
-      void cacheAnnouncementsMetadata(cacheKey, result);
-      for (const a of result.announcements) {
-        void cacheAnnouncementAttachment(a.announcement_id, a.attachment_url);
+      if (!sessionToken && params.view !== 'archived') {
+        void cacheAnnouncementsMetadata(cacheKey, result);
+        for (const a of result.announcements) {
+          void cacheAnnouncementAttachment(a.announcement_id, a.attachment_url);
+        }
       }
       return result;
     } catch (error) {
-      if (!isNetworkFailure(error)) throw error;
+      if (!isNetworkFailure(error) || sessionToken || params.view === 'archived') throw error;
       const cached = await getCachedAnnouncementsMetadata<AnnouncementListResult>(cacheKey);
       if (!cached) throw error;
       return { ...cached, announcements: await Promise.all(cached.announcements.map(withCachedAttachment)) };
@@ -73,11 +75,13 @@ export const announcementService = {
     const cacheKey = `get:${id}`;
     try {
       const result = await functionsClient.post<Announcement>('announcements', { action: 'get', id }, sessionToken);
-      void cacheAnnouncementsMetadata(cacheKey, result);
-      void cacheAnnouncementAttachment(result.announcement_id, result.attachment_url);
+      if (!sessionToken && result.status === 'published') {
+        void cacheAnnouncementsMetadata(cacheKey, result);
+        void cacheAnnouncementAttachment(result.announcement_id, result.attachment_url);
+      }
       return result;
     } catch (error) {
-      if (!isNetworkFailure(error)) throw error;
+      if (!isNetworkFailure(error) || sessionToken) throw error;
       const cached = await getCachedAnnouncementsMetadata<Announcement>(cacheKey);
       if (!cached) throw error;
       return withCachedAttachment(cached);

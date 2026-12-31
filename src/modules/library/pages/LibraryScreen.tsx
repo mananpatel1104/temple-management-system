@@ -1,3 +1,5 @@
+import {Link} from 'react-router-dom';
+import {templeContentPreview} from '@config/env';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { LibraryCategoryCard } from '@modules/library/components/LibraryCategoryCard';
 import { LIBRARY_CATEGORIES } from '@modules/library/config/libraryCategories.config';
@@ -37,6 +39,7 @@ export function LibraryScreen() {
         </p>
       </header>
 
+      {templeContentPreview&&<Link className="rounded-xl border border-saffron/40 p-4 font-semibold" to="/devotional-library">{t('content.library')}</Link>}
       <section aria-label={t('nav.library')} className="flex flex-col gap-3">
         {LIBRARY_CATEGORIES.map((category) => (
           <LibraryCategoryCard key={category.id} category={category} />

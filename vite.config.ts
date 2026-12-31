@@ -17,7 +17,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: null, // registration is handled manually in src/offline/serviceWorkerRegistration.ts
       includeAssets: [
         'favicon.ico',
@@ -27,40 +27,16 @@ export default defineConfig({
       ],
       manifest: false, // manifest.webmanifest is authored manually in /public
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        navigateFallback: 'offline.html',
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,mp3}'],
+        navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/supabase\//],
-        runtimeCaching: [
-          {
-            // Built-in devotional content & static assets: cache-first
-            urlPattern: ({ request }) =>
-              request.destination === 'style' ||
-              request.destination === 'script' ||
-              request.destination === 'font' ||
-              request.destination === 'image',
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'static-assets-cache',
-              expiration: {
-                maxEntries: 200,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-              },
-            },
-          },
-          {
-            // Supabase REST/Edge Function calls: network-first with fallback
-            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'supabase-runtime-cache',
-              networkTimeoutSeconds: 8,
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 6, // 6 hours
-              },
-            },
-          },
-        ],
+        // Precache the application shell only. Never intercept private API or
+        // signed attachment requests in an origin-wide runtime cache.
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        runtimeCaching: [],
+        importScripts: ['temple-push.js'],
       },
       devOptions: {
         enabled: false,
@@ -81,17 +57,17 @@ export default defineConfig({
     },
   },
   server: {
-    host: true,
+    host: '127.0.0.1',
     port: 5173,
     strictPort: false,
   },
   preview: {
-    host: true,
+    host: '127.0.0.1',
     port: 4173,
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: process.env.VITE_APP_ENV !== 'production',
     chunkSizeWarningLimit: 900,
   },
 });

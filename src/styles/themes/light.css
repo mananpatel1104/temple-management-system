@@ -4,10 +4,10 @@
  */
 :root,
 :root[data-theme='light'] {
-  --color-saffron: 255 153 51;
+  --color-saffron: 240 155 61;
   --color-golden: 212 175 55;
-  --color-cream: 255 248 240;
-  --color-surface-light: 255 255 255;
+  --color-cream: 247 242 232;
+  --color-surface-light: 255 253 249;
   --color-surface-dark: 250 247 242;
   --color-sky-info: 135 206 250;
   --color-success: 34 197 94;

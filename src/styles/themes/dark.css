@@ -6,9 +6,9 @@
 :root[data-theme='dark'] {
   --color-saffron: 255 167 79;
   --color-golden: 224 194 96;
-  --color-cream: 42 34 27;
-  --color-surface-light: 24 20 17;
-  --color-surface-dark: 18 15 13;
+  --color-cream: 25 22 20;
+  --color-surface-light: 36 31 27;
+  --color-surface-dark: 29 25 23;
   --color-sky-info: 96 165 250;
   --color-success: 74 222 128;
   --color-warning: 251 146 60;
