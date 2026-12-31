@@ -1,10 +1,10 @@
 import {useEffect,useLayoutEffect} from 'react';
 import {useBlocker,useLocation,useNavigate,useNavigationType} from 'react-router-dom';
 import {useLanguage} from '@app/providers/LanguageProvider';
-import {parentPage} from './navigationModel';
+import {backDecision} from './navigationModel';
 
 // Volatile, document-local history information only. Never store private record data.
-const visited=new Map<number,string>();
+const visited=new Map<number,{path:string;search:string}>();
 const scrollPositions=new Map<string,number>();
 function index(){const n=window.history.state?.idx;return typeof n==='number'&&n>=0?n:null;}
 // eslint-disable-next-line react-refresh/only-export-components
@@ -12,8 +12,9 @@ export function useStackBack(){
  const navigate=useNavigate(),location=useLocation();
  return ()=>{
   const current=index();
-  if(current!==null&&current>0&&visited.has(current-1))navigate(-1);
-  else navigate(parentPage(location.pathname,location.search),{replace:true});
+  const previous=current!==null&&current>0?visited.get(current-1):undefined;
+  const decision=backDecision(location.pathname,location.search,previous);
+  if(decision.pop)navigate(-1);else navigate(decision.target,{replace:true});
  };
 }
 const hasDraft=()=>!!document.querySelector('form[data-unsaved="true"]');
@@ -34,7 +35,7 @@ export function NavigationEffects(){
  },[]);
  useLayoutEffect(()=>{
   const current=index();
-  if(current!==null){if(type==='PUSH')for(const i of visited.keys())if(i>=current)visited.delete(i);visited.set(current,location.key);}
+  if(current!==null){if(type==='PUSH')for(const i of visited.keys())if(i>=current)visited.delete(i);visited.set(current,{path:location.pathname,search:location.pathname==='/register'?'':location.search});}
   const previous=window.history.scrollRestoration;window.history.scrollRestoration='manual';
   const y=type==='POP'?(scrollPositions.get(location.key)??0):type==='REPLACE'&&location.search?window.scrollY:0;
   let restoring=true;
@@ -45,6 +46,6 @@ export function NavigationEffects(){
   const timer=window.setTimeout(cancel,2000);
   window.addEventListener('scroll',save,{passive:true});window.addEventListener('wheel',cancel,{passive:true});window.addEventListener('touchstart',cancel,{passive:true});
   return()=>{clearTimeout(timer);observer?.disconnect();window.removeEventListener('scroll',save);window.removeEventListener('wheel',cancel);window.removeEventListener('touchstart',cancel);window.history.scrollRestoration=previous;};
- },[location.key,location.search,type]);
+ },[location.key,location.pathname,location.search,type]);
  return null;
 }

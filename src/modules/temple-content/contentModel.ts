@@ -18,3 +18,16 @@ export function nextOccurrences(record:ContentRecord,today:string,days=60){
  return dates;
 }
 export function categoryMatches(r:ContentRecord,category:string){return !category||r.details.category===category;}
+
+/** Navigation only: calendar dates are real dates, not synthetic grouping keys. */
+export function validRecordDate(value:string|null|undefined):value is string {
+ return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&value>='1900-01-01'&&value<='2200-12-31'&&!Number.isNaN(Date.parse(value))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+}
+export function darshanDates(records:Pick<ContentRecord,'content_date'>[]){
+ return [...new Set(records.flatMap(record=>validRecordDate(record.content_date)?[record.content_date]:[]))].sort().reverse();
+}
+/** Private selections may be held in memory but must not appear in the URL. */
+export function recordViewMarker(id:string,isPrivate:boolean){return isPrivate?'private':id;}
+export function recordViewId(marker:string|null,isPrivate:boolean,privateSelection:string|null){
+ return isPrivate?(marker==='private'?privateSelection:null):marker;
+}

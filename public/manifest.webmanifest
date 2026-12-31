@@ -1,18 +1,25 @@
 {
   "id": "/",
-  "name": "Shree Swaminarayan Mandir",
-  "short_name": "SS Mandir",
-  "description": "Official digital platform of Shree Swaminarayan Mandir, Vadtal — Daily Darshan, Panchang, Nirnay, Aarti, Kirtans, Granths, announcements and more.",
+  "name": "Heranj Satsang",
+  "short_name": "Heranj Satsang",
+  "description": "Heranj Satsang — the official digital platform of Heranj Swaminarayan Mandir for Darshan, Sabha, festivals, devotional content and temple services.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
-  "background_color": "#FFF8F0",
+  "background_color": "#050810",
   "theme_color": "#FF9933",
-  "lang": "gu",
+  "lang": "en",
   "dir": "ltr",
-  "categories": ["lifestyle", "religion", "utilities"],
+  "categories": [
+    "lifestyle",
+    "religion",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icons/icon-72x72.png",

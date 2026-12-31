@@ -20,8 +20,8 @@ function useHomeRecord(kind:Kind){
 type Tile={path:string;icon:IconName;label:TranslationKey};
 const tiles:Tile[]=[
  {path:'/gallery',icon:'gallery',label:'nav.gallery'},{path:'/sabha',icon:'sabha',label:'content.sabha'},
- {path:'/devotional-library?category=granths',icon:'library',label:'content.cat_granths'},{path:'/devotional-library?category=kirtans',icon:'music',label:'content.cat_kirtans'},
- {path:'/devotional-library?category=aarti',icon:'lamp',label:'content.cat_aarti'},{path:'/calendar?tab=festival',icon:'calendar',label:'content.festival'},
+ {path:'/library/granths',icon:'library',label:'content.cat_granths'},{path:'/library/kirtans',icon:'music',label:'content.cat_kirtans'},
+ {path:'/library/aarti/aarti-jay-sadguru-swami',icon:'lamp',label:'content.cat_aarti'},{path:'/calendar?tab=festival',icon:'calendar',label:'content.festival'},
  {path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/more',icon:'more',label:'nav.more'},
 ];
 export function TileLinks({items}:{items:Tile[]}){
@@ -59,7 +59,7 @@ function OwnerAdminShortcut(){
 export function TempleLinks(){
  const {t}=useLanguage();const {session}=useVerifiedSession();
  return <div className="space-y-3"><h2 className="ssm-section-title">{t('ui.templeServices')}</h2>
- <TileLinks items={[{path:'/gallery',icon:'gallery',label:'nav.gallery'},{path:'/sabha',icon:'sabha',label:'content.sabha'},{path:'/calendar',icon:'calendar',label:'ui.calendarNav'},{path:'/devotional-library',icon:'library',label:'nav.library'},{path:'/darshan',icon:'darshan',label:'ui.dailyDarshanNav'},{path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/temple-info',icon:'info',label:'content.info'},...(session?[{path:'/temple-inbox',icon:'bell' as const,label:'content.inbox' as const}]:[{path:'/register',icon:'user' as const,label:'ui.profile' as const}])]} />
+ <TileLinks items={[{path:'/gallery',icon:'gallery',label:'nav.gallery'},{path:'/sabha',icon:'sabha',label:'content.sabha'},{path:'/calendar',icon:'calendar',label:'ui.calendarNav'},{path:'/library',icon:'library',label:'nav.library'},{path:'/darshan',icon:'darshan',label:'ui.dailyDarshanNav'},{path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/temple-info',icon:'info',label:'content.info'},...(session?[{path:'/temple-inbox',icon:'bell' as const,label:'content.inbox' as const}]:[{path:'/register',icon:'user' as const,label:'ui.profile' as const}])]} />
  <div className="flex flex-wrap gap-2"><ThalShortcut compact/><FinanceShortcut/><ContentAdminLink/><OwnerAdminShortcut/></div>
  </div>;
 }

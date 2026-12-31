@@ -1,5 +1,5 @@
 import { ContentPage } from '@modules/temple-content/ContentPublic';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { verifiedAuthPreview, templeContentPreview, isProduction } from '@config/env';
 import { VerifiedAdminScreen } from '@modules/admin/verified/VerifiedAdminScreen';
 import { VerifiedAccountScreen } from '@modules/auth/verified/VerifiedAccountScreen';
@@ -39,6 +39,8 @@ const MoneyManagerScreen=lazy(()=>import('@modules/money-manager/pages/MoneyMana
 
 const ThalScreen=lazy(()=>import('@modules/daily-thal/pages/ThalScreen').then(m=>({default:m.ThalScreen})));
 
+function LegacyLibrary(){const {search}=useLocation();return <Navigate to={'/library'+search} replace/>;}
+
 function MemoryAlbum(){const {id}=useParams();return id?<ContentPage section="album" albumId={id}/>:<Navigate to="/gallery" replace/>;}
 
 /** Public spiritual pages require only language selection.
@@ -76,19 +78,21 @@ export function AppRouter() {
 
               <Route path="administrator/permissions" element={verifiedAuthPreview ? <VerifiedAdminScreen permissionsOnly /> : <Navigate to={REGISTRATION_PATH} replace />} />
               {appRoutes.map(({ path, component: Component }) => (
-                <Route key={path} path={path} element={templeContentPreview&&path==='gallery'?<ContentPage section="gallery"/>:templeContentPreview&&path==='announcements'?<ContentPage section="announcements"/>:isProduction&&path==='library'?<Navigate to="/devotional-library" replace/>:<Component />} />
+                <Route key={path} path={path} element={templeContentPreview&&path==='gallery'?<ContentPage section="gallery"/>:templeContentPreview&&path==='announcements'?<ContentPage section="announcements"/>:<Component />} />
               ))}
               {templeContentPreview&&<>
               <Route path="darshan" element={<ContentPage section="darshan"/>}/>
               <Route path="calendar" element={<ContentPage section="calendar"/>}/>
               <Route path="sabha" element={<ContentPage section="sabha"/>}/>
-              <Route path="devotional-library" element={<ContentPage section="library"/>}/>
+              <Route path="devotional-library" element={<LegacyLibrary/>}/>
               <Route path="temple-info" element={<ContentPage section="info"/>}/>
               <Route path="memories/:id" element={<MemoryAlbum/>}/>
               <Route path="temple-inbox" element={<TempleInbox/>}/>
               </>}
+              {/* Bundled devotional readings are public, local-only and need no legacy API. */}
+              <Route path="library/:categoryId" element={<LibraryCategoryScreen />} />
+              <Route path="library/:categoryId/:itemId" element={<LibraryCategoryScreen />} />
               {isProduction ? <>
-                <Route path="library/:categoryId" element={<Navigate to="/devotional-library" replace/>}/>
                 <Route path="gallery/:albumType" element={<Navigate to="/gallery" replace/>}/>
                 <Route path="gallery/album/:albumId" element={<Navigate to="/gallery" replace/>}/>
                 <Route path="announcements/:id" element={<Navigate to="/announcements" replace/>}/>
@@ -97,7 +101,6 @@ export function AppRouter() {
                 <Route path={MEMBER_MANAGEMENT_PATH.slice(1)} element={<Navigate to="/administrator/permissions" replace/>}/>
                 <Route path={AUDIT_LOG_PATH.slice(1)} element={<Navigate to="/administrator" replace/>}/>
               </> : <>
-              <Route path="library/:categoryId" element={<LibraryCategoryScreen />} />
               <Route path="gallery/:albumType" element={<GalleryAlbumListScreen />} />
               <Route path="gallery/album/:albumId" element={<GalleryAlbumDetailScreen />} />
               <Route path="announcements/:id" element={<AnnouncementDetailScreen />} />

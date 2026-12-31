@@ -21,10 +21,10 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
     />
 
-    <title>Heranj Swaminarayan Mandir</title>
+    <title>Heranj Satsang | Heranj Swaminarayan Mandir</title>
     <meta
       name="description"
-      content="Heranj Swaminarayan Mandir — daily Darshan, festival memories, Panchang, Sabha, devotional library, announcements and registered temple services."
+      content="Heranj Satsang, the official app of Heranj Swaminarayan Mandir — daily Darshan, festival memories, Panchang, Sabha, devotional library, announcements and registered temple services."
     />
 
     <!-- PWA -->
@@ -33,12 +33,16 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="SS Mandir" />
+    <meta name="apple-mobile-web-app-title" content="Heranj Satsang" />
     <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
 
     <!-- Icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
+
+    <!-- Match the installed startup background until React mounts; no second branded screen. -->
+    <style>#root:empty { position: fixed; inset: 0; background: #050810; }</style>
+    <link rel="preload" as="image" href="/splash/ghanshyam-maharaj.webp" />
 
     <!-- Fonts (self-hosted, per ₹0-budget BUDGET-002; declared in globals.css) -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,7 +51,7 @@
     <div id="root"></div>
     <noscript>
       <main lang="en">
-        <h1>Heranj Swaminarayan Mandir</h1>
+        <h1>Heranj Satsang — Heranj Swaminarayan Mandir</h1>
         <p>Browse temple Darshan, memories, calendar, Sabha and devotional content. Enable JavaScript to open the interactive app. Public content does not require an account.</p>
         <p><a href="%BASE_URL%privacy-policy.html">Privacy Policy</a> · <a href="%BASE_URL%terms-of-service.html">Terms of Service</a></p>
       </main>

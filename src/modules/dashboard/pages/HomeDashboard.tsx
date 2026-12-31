@@ -42,6 +42,7 @@ export function HomeDashboard() {
         </div>
       </section>}
       {!templeContentPreview&&<SpiritualQuoteSection/>}
+      <p className="text-app-sm text-text-secondary text-center">{t('legal.purpose')}</p>
       <PolicyLinks />
     </div>
   );

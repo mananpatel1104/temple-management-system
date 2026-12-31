@@ -9,7 +9,7 @@ const tabs:Tab[]=[
  {path:'/home',label:'nav.home',icon:'home'},
  {path:'/darshan',label:'ui.dailyDarshanNav',icon:'darshan'},
  {path:'/calendar',label:'ui.calendarNav',icon:'calendar'},
- {path:'/devotional-library',label:'nav.library',icon:'library'},
+ {path:'/library',label:'nav.library',icon:'library'},
  {path:'/more',label:'nav.more',icon:'more'},
 ];
 const explore:Tab[]=[
@@ -21,7 +21,7 @@ export function BottomNavigationBar(){
  const {t}=useLanguage();const loc=useLocation();
  const list=templeContentPreview?tabs:appRoutes.map(r=>({path:'/'+r.path,label:r.navLabelKey,icon:r.navIcon}));
  const active=(route:Tab)=>loc.pathname===route.path||loc.pathname.startsWith(route.path+'/')||
-  (route.path==='/devotional-library'&&loc.pathname.startsWith('/library'))||
+  (route.path==='/library'&&loc.pathname==='/devotional-library')||
   (route.path==='/gallery'&&loc.pathname.startsWith('/memories/'));
  const render=(route:Tab)=><NavLink end={route.path==='/home'} key={route.path} to={route.path} aria-label={t(route.label)} title={t(route.label)}
   className={'ssm-nav-link '+(active(route)?'ssm-nav-active':'')}><span className="ssm-nav-icon"><UiIcon name={route.icon}/></span><span className="min-w-0 break-words">{t(route.label)}</span></NavLink>;
