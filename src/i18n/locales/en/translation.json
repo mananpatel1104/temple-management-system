@@ -1,4 +1,11 @@
 {
+  "legal": {
+    "links": "Privacy and terms",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "support": "Temple support and account requests",
+    "purpose": "Explore Heranj’s daily Darshan, festival memories, calendar, Sabha and devotional library. Public sections are available without signing in."
+  },
   "intro": {
     "hearGreeting": "Hear greeting",
     "label": "App introduction",
