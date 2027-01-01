@@ -26,6 +26,7 @@
   },
   "intro": {
     "hearGreeting": "Hear greeting",
+    "greetingUnavailable": "Greeting unavailable. Try again later.",
     "label": "App introduction",
     "portrait": "Ghanshyam Maharaj",
     "developed": "Designed & developed by",

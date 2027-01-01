@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
-import { DEVELOPER_NAME, INTRO_CREDIT_LABEL, INTRO_DURATION_MS, INTRO_SESSION_KEY, shouldShowIntro } from './introModel';
+import { DEVELOPER_NAME, INTRO_CREDIT_LABEL, INTRO_DURATION_MS, INTRO_SESSION_KEY, shouldShowIntro, shouldRestartIntroForPlayback } from './introModel';
+import { useGreetingSource } from './greetingSource';
 import './launchIntro.css';
 
 const splash = import.meta.env.BASE_URL + 'splash/';
@@ -26,15 +27,15 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
     shouldShowIntro(location.pathname, location.search, location.hash, introSeen()),
   );
   const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [audioUrl, setAudioUrl] = useState('');
+  const { source: audioUrl, failed: audioError, onError: handleAudioError } = useGreetingSource(visible);
   const [soundOn, setSoundOn] = useState(false);
   const [replay, setReplay] = useState(false);
-  const [audioError, setAudioError] = useState(false);
-  const [canReplay, setCanReplay] = useState(false);
+  const [portraitLoaded, setPortraitLoaded] = useState(false);
   const [motionLoaded, setMotionLoaded] = useState(false);
   const [expressionLoaded, setExpressionLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const soundRequested = useRef(false);
+  const playbackStarted = useRef(false);
   const startedAt = useRef(performance.now());
 
   useEffect(() => {
@@ -45,52 +46,34 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
   }, [visible, replay]);
 
   useEffect(() => {
-    if (!visible || reducedMotion) return;
-    const controller = new AbortController();
-    let objectUrl = '';
-    // Reading the complete small MP3 avoids Range requests against precached
-    // media. No third-party media requests, identifiers or private data.
-    void fetch(splash + 'ghanshyam-greeting.mp3', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok || !response.headers.get('content-type')?.includes('audio/')) {
-          if (!controller.signal.aborted) setAudioError(true);
-          return;
-        }
-        const blob = await response.blob();
-        if (controller.signal.aborted) return;
-        objectUrl = URL.createObjectURL(blob);
-        setAudioUrl(objectUrl);
-      }).catch(() => { if (!controller.signal.aborted) setAudioError(true); });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [visible, reducedMotion]);
-
-  useEffect(() => {
     const audio = audioRef.current;
     if (!visible || !audioUrl || !audio) return;
-    let active = true;
-    // If the greeting asset arrives late, leave the full phrase for an explicit
-    // replay instead of joining the greeting halfway through.
-    if (performance.now() - startedAt.current < 550) {
-      void audio.play().then(() => {
-        if (active) setSoundOn(true);
-      }).catch(() => { if (active) setCanReplay(true); });
-    } else {
-      setCanReplay(true);
-    }
-    return () => { active = false; audio.pause(); };
+    // Use the original same-origin media URL first. Installed browsers may
+    // permit autoplay in manifest scope; a rejected play is not an error
+    // requiring the user to change browser settings.
+    void audio.play().catch(() => { /* the visible Hear greeting button remains */ });
+    return () => { audio.pause(); };
   }, [visible, audioUrl]);
 
   function playGreeting() {
     const audio = audioRef.current;
-    if (!audio || replay || soundRequested.current) return;
+    if (!audio || soundOn || audioError) return;
     soundRequested.current = true;
-    audio.currentTime = 0;
-    void audio.play().then(() => setSoundOn(true)).catch(() => setAudioError(true));
-    // Restart the visual timing and allow one full user-requested replay.
-    setReplay(true);
+    // Stay inside the actual tap handler so mobile autoplay restrictions
+    // permit user-requested playback. Do not wait for any network promise.
+    if (audio.readyState > 0 && audio.currentTime > 0) audio.currentTime = 0;
+    void audio.play().catch(() => { /* keep the button available */ });
+  }
+
+  function onGreetingPlaying() {
+    setSoundOn(true);
+    if (playbackStarted.current) return;
+    playbackStarted.current = true;
+    // Let a late-starting phrase finish instead of discarding autoplay after
+    // 550ms. One bounded new three-second pass; never wait for missing media.
+    if (shouldRestartIntroForPlayback(performance.now() - startedAt.current, soundRequested.current)) {
+      setReplay(true);
+    }
   }
 
   if (!visible) return <>{children}</>;
@@ -103,7 +86,7 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
         <div className="launch-intro__art">
           <div className="launch-intro__aureole" aria-hidden="true" />
           <div className="launch-intro__arc" aria-hidden="true" />
-          <div className={`launch-intro__scene${motionLoaded && !reducedMotion ? ' launch-intro__scene--motion-ready' : ''}`}>
+          <div className={`launch-intro__scene${portraitLoaded && !reducedMotion ? ' launch-intro__scene--portrait-ready' : ''}${motionLoaded && !reducedMotion ? ' launch-intro__scene--motion-ready' : ''}`}>
             <img
               className="launch-intro__portrait"
               src={portrait}
@@ -112,13 +95,14 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
               height="1402"
               decoding="async"
               fetchPriority="high"
+              onLoad={() => setPortraitLoaded(true)}
             />
             {!reducedMotion && <>
               <img src={portrait} alt="" aria-hidden="true" className="launch-intro__lotus-base" />
-              <img src={motion} alt="" aria-hidden="true" className={`launch-intro__motion launch-intro__lotus${motionLoaded ? ' launch-intro__motion--ready' : ''}`}
+              <img src={motion} alt="" aria-hidden="true" fetchPriority="high" className={`launch-intro__motion launch-intro__lotus${motionLoaded ? ' launch-intro__motion--ready' : ''}`}
                 onLoad={() => setMotionLoaded(true)} />
               <img src={motion} alt="" aria-hidden="true" className={`launch-intro__motion launch-intro__mouth-rest${motionLoaded ? ' launch-intro__motion--ready' : ''}`} />
-              <img src={expression} alt="" aria-hidden="true" className={`launch-intro__motion launch-intro__mouth-round${expressionLoaded ? ' launch-intro__motion--ready' : ''}`}
+              <img src={expression} alt="" aria-hidden="true" fetchPriority="high" className={`launch-intro__motion launch-intro__mouth-round${expressionLoaded ? ' launch-intro__motion--ready' : ''}`}
                 onLoad={() => setExpressionLoaded(true)} />
               <img src={expression} alt="" aria-hidden="true" className={`launch-intro__motion launch-intro__blink${expressionLoaded ? ' launch-intro__motion--ready' : ''}`} />
             </>}
@@ -134,10 +118,12 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
           <p className="launch-intro__name">{DEVELOPER_NAME}</p>
         </div>
       </div>
-      {audioUrl && <audio ref={audioRef} src={audioUrl} preload="auto" onError={() => setAudioError(true)} />}
-      {audioUrl && canReplay && !soundOn && !replay && !audioError && <button className="launch-intro__sound" type="button" onClick={playGreeting}>
+      <audio ref={audioRef} src={audioUrl} preload="auto" onPlaying={onGreetingPlaying}
+        onError={() => { setSoundOn(false); handleAudioError(); }} />
+      {!soundOn && !audioError && <button className="launch-intro__sound" type="button" onClick={playGreeting}>
         <span aria-hidden="true">♪</span> {t('intro.hearGreeting')}
       </button>}
+      {audioError && <p className="launch-intro__sound" role="status">{t('intro.greetingUnavailable')}</p>}
       <button className="launch-intro__skip" type="button" onClick={() => setVisible(false)}>
         {t('intro.skip')} <span aria-hidden="true">›</span>
       </button>

@@ -133,6 +133,7 @@ export type TranslationKey =
   | 'intro.label'
   | 'intro.portrait'
   | 'intro.hearGreeting'
+  | 'intro.greetingUnavailable'
   | 'intro.developed'
   | 'intro.skip'
   | 'intro.about'
