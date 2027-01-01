@@ -1,6 +1,8 @@
 # Heranj Satsang — launch greeting on mobile
 Incremental frontend-only patch for the consolidated release (f70e8bf). No changes to the approved local portrait, motion images, voice recording, PWA identity, Supabase settings or database.
 
+> The later animated-intro settings cleanup removes the audio player and animation options from More; the launch-screen fallback remains.
+
 ## Changes and expected behavior
 - The operating system's reduced-motion preference controls movement only, not the greeting. Accessibility remains respected: a static devotional portrait is intentional if reduced motion is enabled.
 - Playback begins using the same-origin MP3 in the installed app scope; there is a complete-asset blob fallback if a media/range request fails. This keeps the existing private-data-excluding service worker policy. A browser can still deny audible autoplay, including on a user's first visit.
