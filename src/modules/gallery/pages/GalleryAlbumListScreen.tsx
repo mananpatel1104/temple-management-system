@@ -83,7 +83,7 @@ export function GalleryAlbumListScreen() {
             type="button"
             onClick={() => setShowCreateDialog(true)}
             disabled={isOffline}
-            className="shrink-0 rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-white disabled:opacity-60"
+            className="shrink-0 rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-[#2b2118] disabled:opacity-60"
           >
             {t('gallery.createAlbum')}
           </button>
@@ -111,7 +111,7 @@ export function GalleryAlbumListScreen() {
               key={album.album_id}
               type="button"
               onClick={() => navigate(`/gallery/album/${album.album_id}`)}
-              className="flex items-center gap-4 rounded-card border border-black/10 bg-surface-light p-3 text-left shadow-[var(--shadow-card)] dark:border-white/10 dark:bg-surface-dark"
+              className="flex items-center gap-4 rounded-card border border-black/10 bg-surface-light p-3 text-left shadow-[var(--shadow-card)] dark:border-white/10"
             >
               {album.cover_image_url ? (
                 <img

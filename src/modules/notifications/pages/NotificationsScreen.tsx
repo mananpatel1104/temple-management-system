@@ -214,7 +214,7 @@ export function NotificationsScreen() {
             {state === 'online' && <label className="text-app-sm">{t('notificationPrivacy.confirm')}
               <input type="password" value={confirmPassphrase} onChange={e => setConfirmPassphrase(e.target.value)} required minLength={12} maxLength={256} autoComplete="off" className={inputClass} />
             </label>}
-            <button type="submit" disabled={busy} className="rounded-card bg-saffron p-3 font-semibold text-white disabled:opacity-60">{busy ? t('common.loading') : t(state === 'online' ? 'notificationPrivacy.save' : 'notificationPrivacy.unlock')}</button>
+            <button type="submit" disabled={busy} className="rounded-card bg-saffron p-3 font-semibold text-[#2b2118] disabled:opacity-60">{busy ? t('common.loading') : t(state === 'online' ? 'notificationPrivacy.save' : 'notificationPrivacy.unlock')}</button>
           </>}
           {message && <p role="status">{message}</p>}
         </form>

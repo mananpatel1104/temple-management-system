@@ -118,3 +118,22 @@ export function liveChoghadiya(now:number,loc:SolarLocation){
  const nextFavorable=[...all,...(after?[...after.day,...after.night]:[])].find(p=>p.start>=current.end&&isTraditionallyFavorable(p));
  return {current,nextFavorable,remainingMs:current.end-now};
 }
+
+
+// Only the time presentation is rounded. All actual period boundaries stay exact.
+// A night interval can start the previous calendar day or end the next one.
+export function compactPeriodRange(period:Pick<ChoghadiyaPeriod,'start'|'end'>,base:string,clock:(instant:number)=>string,shortDate:(instant:number)=>string){
+ const start=Math.round(period.start/MINUTE_MS)*MINUTE_MS,end=Math.round(period.end/MINUTE_MS)*MINUTE_MS;
+ const sd=indiaDateAt(start),ed=indiaDateAt(end);
+ const label=(ms:number)=>' ('+shortDate(ms)+')';
+ if(sd===ed)return clock(start)+' – '+clock(end)+(ed!==base?label(end):'');
+ return clock(start)+(sd!==base?label(start):'')+' – '+clock(end)+(ed!==base?label(end):'');
+}
+
+/** Wake at the next exact period end or IST midnight, with a short clock-resync
+ * ceiling for browser sleep and wall-clock changes. Not a rounded minute. */
+export function nextChoghadiyaWake(now:number, loc:SolarLocation|null):number {
+ const midnight=(Math.floor((now+IST_OFFSET)/DAY_MS)+1)*DAY_MS-IST_OFFSET;
+ const live=loc?liveChoghadiya(now,loc):null;
+ return Math.min(now+30_000,midnight,live?.current.end??Infinity);
+}

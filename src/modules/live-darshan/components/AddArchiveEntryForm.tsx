@@ -129,7 +129,7 @@ export function AddArchiveEntryForm({ sessionToken, onCreated }: AddArchiveEntry
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-card bg-saffron px-4 py-2 text-app-sm font-semibold text-white disabled:opacity-60"
+        className="rounded-card bg-saffron px-4 py-2 text-app-sm font-semibold text-[#2b2118] disabled:opacity-60"
       >
         {isSubmitting ? t('common.loading') : t('liveDarshan.admin.addArchiveEntry')}
       </button>

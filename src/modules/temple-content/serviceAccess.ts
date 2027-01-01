@@ -26,3 +26,10 @@ export function authorizedTiles(a:ServiceAccess):ServiceTile[]{
  }
  return items;
 }
+
+/** Home already has a compact Thal link; an owner reaches management via the admin hub. */
+export function homeServiceTiles(services:ServiceTile[]):ServiceTile[]{
+ const owner=services.some(s=>s.path==='/administrator');
+ return services.filter(s=>s.path!=='/thal'&&(!owner||!s.path.startsWith('/content-admin'))&&
+  !(s.path==='/content-admin'&&services.some(x=>x.path.startsWith('/content-admin?'))));
+}

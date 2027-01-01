@@ -9,7 +9,7 @@ import { BalanceCards,FinanceLedger,ReceiptViewer } from '../components/FinanceL
 import { FinanceHistoryView,FinanceReports } from '../components/FinanceReports';
 import { financeService } from '../services/financeService';
 import type { FinanceData,FinanceEntry } from '../types/finance.types';
-import { box,btn } from '../components/financeStyles';
+import { box,btn,primary } from '../components/financeStyles';
 type Tab='transactions'|'reports'|'history';
 function CashWorkspace({token}:{token:string}) {
  const {t}=useLanguage(); const [params,setParams]=useSearchParams();
@@ -61,9 +61,12 @@ function CashWorkspace({token}:{token:string}) {
  return <>
   {!tab&&<BalanceCards totals={data.all_time}/>}
   {!tab&&<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-   {(['transactions','reports','history'] as const).map(v=><button key={v} className="ssm-card min-h-[108px] flex flex-col gap-2 items-start justify-between text-left font-semibold" disabled={busy} onClick={()=>changeTab(v)}><span className="ssm-tile-icon"><UiIcon name={v==='transactions'?'finance':v==='reports'?'library':'calendar'}/></span><span className="flex w-full items-center justify-between gap-1">{t(`finance.${v}` as const)}<UiIcon name="chevron" size={18} className="text-saffron shrink-0"/></span></button>)}
+   {(['transactions','reports','history'] as const).map(v=><button key={v} className="ssm-card-interactive min-h-[108px] flex flex-col gap-2 items-start justify-between text-left font-semibold" disabled={busy} onClick={()=>changeTab(v)}><span className="ssm-tile-icon"><UiIcon name={v==='transactions'?'finance':v==='reports'?'library':'calendar'}/></span><span className="flex w-full items-center justify-between gap-1">{t(`finance.${v}` as const)}<UiIcon name="chevron" size={18} className="text-saffron-text shrink-0"/></span></button>)}
   </div>}
-  <div className="flex items-center justify-between gap-2">{!tab&&<h2 className="font-semibold">{t('ui.chooseModule')}</h2>}<button className={btn} disabled={busy} onClick={()=>{setReceipt(null);setError('');setNotice('');setRetry(n=>n+1);}}>{t('admin.refresh')}</button></div>
+  {tab&&<nav aria-label={t('finance.title')} className="flex flex-wrap gap-2">
+   {(['transactions','reports','history'] as const).map(v=><button key={v} type="button" aria-pressed={tab===v} disabled={busy} onClick={()=>{if(tab!==v)changeTab(v);}} className={tab===v?primary:btn}>{t(`finance.${v}` as const)}</button>)}
+  </nav>}
+  <div className="flex items-center justify-between gap-2">{!tab&&<h2 className="font-semibold">{t('ui.chooseModule')}</h2>}<button className={btn+' ml-auto'} disabled={busy} onClick={()=>{setReceipt(null);setError('');setNotice('');setRetry(n=>n+1);}}>{t('admin.refresh')}</button></div>
   {error&&<div className={box+' text-danger'} role="alert">{error}</div>}
   {notice&&<p className={box+' text-success'} role="status">{notice}</p>}
   {tab&&receipt&&<ReceiptViewer key={receipt.entry_id+'-'+receipt.revision} entry={receipt} token={token} onClose={()=>setReceipt(null)}/>}

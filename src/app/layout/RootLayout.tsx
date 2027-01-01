@@ -27,7 +27,7 @@ export function RootLayout() {
       {isOffline && (
         <div
           role="status"
-          className="w-full bg-warning/90 px-4 py-2 text-center text-app-sm text-white"
+          className="w-full bg-warning px-4 py-2 text-center text-app-sm font-semibold text-[#2b2118]"
         >
           {t('common.offline')}
         </div>

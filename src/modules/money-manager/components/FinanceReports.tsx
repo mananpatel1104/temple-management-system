@@ -27,7 +27,7 @@ export function FinanceHistoryView({token,entryId,onView,onAll,onDenied}:{token:
    {!current.data.entries.length&&<p className={box}>{t('finance.emptyHistory')}</p>}
    {current.data.entries.map(change=><article key={change.change_id} className={box+' space-y-3'}>
     <h3 className="font-semibold">#{change.after.entry_no} · {t(`finance.action_${change.action}` as const)}</h3>
-    <p className="text-app-sm text-text-secondary">{change.actor_member_id} · {new Date(change.changed_at).toLocaleString(language,{timeZone:'Asia/Kolkata'})}</p>
+    <p className="text-app-sm text-text-secondary">{change.actor_name??change.actor_member_id} · {new Date(change.changed_at).toLocaleString(language,{timeZone:'Asia/Kolkata'})}</p>
     {change.reason&&<p className="text-app-sm whitespace-pre-wrap break-words">{t('finance.reason')}: {change.reason}</p>}
     <div className="grid gap-3 md:grid-cols-2">
       {change.before&&<div className="rounded-xl border border-black/10 dark:border-white/10 p-3 space-y-2"><p className="text-app-sm text-text-secondary">{t('finance.before')}</p><EntryDetails compact entry={change.before}/>{change.before.has_receipt&&<button className={btn} onClick={()=>onView(change.before!)}>{t('finance.viewReceipt')}</button>}</div>}

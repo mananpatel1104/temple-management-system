@@ -99,7 +99,7 @@ export function ManageAlbumDialog({
       aria-label={t('gallery.manageAlbum')}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
     >
-      <div className="w-full max-w-sm rounded-card bg-surface-light p-6 shadow-[var(--shadow-card-elevated)] dark:bg-surface-dark">
+      <div className="w-full max-w-sm rounded-card bg-surface-light p-6 shadow-[var(--shadow-card-elevated)]">
         <h2 className="mb-4 text-center text-app-lg font-semibold text-text-primary">{t('gallery.manageAlbum')}</h2>
 
         {errorMessage && (
@@ -174,7 +174,7 @@ export function ManageAlbumDialog({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 rounded-card bg-saffron px-4 py-3 text-app-base font-semibold text-white disabled:opacity-60"
+                className="flex-1 rounded-card bg-saffron px-4 py-3 text-app-base font-semibold text-[#2b2118] disabled:opacity-60"
               >
                 {isSubmitting ? t('common.loading') : t('common.save')}
               </button>

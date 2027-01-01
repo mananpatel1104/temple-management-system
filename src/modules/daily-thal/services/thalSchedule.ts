@@ -1,4 +1,5 @@
-import type { ThalDay,ThalMeal,ThalSummary } from '../types/thal.types';
+import type { ThalDay,ThalMeal,ThalSummary,ThalParty } from '../types/thal.types';
+export const familiarName=(party:ThalParty|null|undefined)=>party?.display_name?.trim()||party?.name;
 export const thalMeals=['morning','evening'] as const;
 export const mealOverride=(day:ThalDay,meal:ThalMeal)=>meal==='morning'?day.morning_replacement:day.evening_replacement;
 export const actualMeal=(day:ThalDay,meal:ThalMeal)=>mealOverride(day,meal)??day.assigned;

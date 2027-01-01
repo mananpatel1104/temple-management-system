@@ -54,11 +54,11 @@ export function AuditLogScreen() {
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
           placeholder={t('auditLog.searchPlaceholder')}
-          className="flex-1 rounded-card border border-black/10 bg-surface-light px-4 py-2 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+          className="flex-1 rounded-card border border-black/10 bg-surface-light px-4 py-2 text-app-base text-text-primary dark:border-white/10"
         />
         <button
           type="submit"
-          className="rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-white"
+          className="rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-[#2b2118]"
         >
           {t('auditLog.search')}
         </button>
@@ -79,7 +79,7 @@ export function AuditLogScreen() {
           {records.map((record) => (
             <li
               key={record.audit_id}
-              className="rounded-card border border-black/10 bg-cream/40 p-3 dark:border-white/10 dark:bg-surface-dark"
+              className="rounded-card border border-black/10 bg-cream/40 p-3 dark:border-white/10"
             >
               <div className="flex items-center justify-between">
                 <span className="text-app-sm font-semibold text-text-primary">{record.action}</span>

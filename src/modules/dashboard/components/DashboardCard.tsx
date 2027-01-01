@@ -16,7 +16,7 @@ interface DashboardCardProps {
  */
 export function DashboardCard({ title, onSelect, children }: DashboardCardProps) {
   const classes =
-    'h-full w-full rounded-3xl border border-black/10 bg-surface-light p-5 text-left shadow-sm dark:border-white/10 dark:bg-surface-dark';
+    'ssm-card h-full w-full text-left';
 
   const content = (
     <>

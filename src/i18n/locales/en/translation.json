@@ -1,4 +1,22 @@
 {
+  "refinement": {
+    "history": "Change history",
+    "familiarName": "Familiar name (optional)",
+    "familiarHelp": "Name volunteers recognize; the full name remains in records.",
+    "details": "Expand details",
+    "removeFile": "Remove selected file",
+    "createdBy": "Created / uploaded by",
+    "updatedBy": "Last updated by",
+    "activeItems": "Active items",
+    "deletedItems": "Deleted items",
+    "confirmDelete": "Remove this item from public view? You can restore it from Deleted items. Removing an album also hides its photos and videos.",
+    "preview": "Preview",
+    "created": "Created",
+    "updated": "Updated",
+    "deleted": "Removed",
+    "restored": "Restored",
+    "published": "Published"
+  },
   "legal": {
     "links": "Privacy and terms",
     "privacy": "Privacy Policy",
@@ -451,6 +469,7 @@
     "greeting": "Jay Swaminarayan"
   },
   "common": {
+    "reload": "Reload app",
     "loading": "Loading...",
     "offline": "You are offline",
     "retry": "Retry",
@@ -482,6 +501,11 @@
     "backHome": "Back to Home"
   },
   "settings": {
+    "fontSize": "Text size",
+    "fontSmall": "Small",
+    "fontNormal": "Normal",
+    "fontLarge": "Large",
+    "fontExtraLarge": "Very large",
     "changeLanguage": "Change Language",
     "languageSectionHint": "More settings are coming soon.",
     "account": "Account",

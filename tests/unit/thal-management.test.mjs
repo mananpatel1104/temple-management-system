@@ -45,6 +45,15 @@ test('Thal Edge boundary validates confirmed identity, inputs and server-derived
  assert.equal((await req({...add,p_actor:'forged',owner:true,p_owner_fresh:false})).status,200);
  assert.deepEqual(calls.at(-1),['thal_preview',{p_actor:id,p_session:sid,p_owner_mfa:true,p_owner_fresh:true,p_action:'family_save',
  p_input:{familyId:null,familyName:'Test family',contactName:'Contact',mobile:'9876543210',alternateMobile:null,active:true}}]);
+ // Familiar names are optional and never overwrite the formal name or actor.
+ assert.equal((await req({...add,displayName:'x'.repeat(81)})).status,400);
+ assert.equal((await req({...add,displayName:{name:'fake'}})).status,400);
+ assert.equal((await req({...add,displayName:'કાકા',actor_name:'Forged'})).status,200);
+ assert.equal(calls.at(-1)[1].p_input.displayName,'કાકા');
+ assert.equal(calls.at(-1)[1].p_input.familyName,'Test family');
+ assert.equal(calls.at(-1)[1].p_input.actor_name,undefined);
+ assert.equal((await req({action:'replacement',date:'2027-01-01',offering:'morning',name:'Formal name',displayName:''})).status,200);
+ assert.equal(calls.at(-1)[1].p_input.displayName,'');
  accepted=token({aal:'aal1',amr:[{method:'password',timestamp:now}]});
  assert.equal((await req({action:'link',familyId:family,memberId:'DEV-OTHER'})).status,403);
  assert.equal((await req({action:'read',month:'2027-02-01',actor:'other',p_owner_mfa:true})).status,200);
@@ -107,7 +116,7 @@ test('Thal follow-up preserves the original roster, copies legacy overrides, iso
 test('Offering handoff uses yesterday evening, today morning and today evening; never uses an unconfirmed plan',async()=>{
  const code=await source('../../src/modules/daily-thal/services/thalSchedule.ts');
  const compiled=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
- const {actualMeal,tiffinHandoffs,missingMeals,shiftThalMonth}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+ const {actualMeal,tiffinHandoffs,missingMeals,shiftThalMonth,familiarName}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
  const day=(date,assigned=null,morning=null,evening=null,planned=null)=>({date,assigned,planned,morning_replacement:morning,evening_replacement:evening});
  const a={name:'Family A',family_id:'A',mobile:'0000000000'},b={name:'Family B',kind:'replacement'},c={name:'Family C',kind:'replacement'};
  const summary={previous:day('2026-12-29',a,null,b),current:day('2026-12-30',a,c,null),next:day('2026-12-31',a)};
@@ -118,6 +127,10 @@ test('Offering handoff uses yesterday evening, today morning and today evening; 
  assert.equal(tiffinHandoffs({...summary,previous:unknown})[0].from,null);
  assert.deepEqual(missingMeals(unknown),['morning','evening']);
  assert.deepEqual(missingMeals(day('2026-12-29',null,c)),['evening']);
+ assert.equal(familiarName({...a,display_name:'Known family'}),'Known family');
+ assert.equal(familiarName({...a,display_name:'   '}),'Family A');
+ assert.equal(familiarName(null),undefined);
+ assert.equal(familiarName(tiffinHandoffs({...summary,current:day('2026-12-30',a,{...c,display_name:'Known replacement'},null)})[0].to),'Known replacement');
  assert.equal(shiftThalMonth('2026-12-01',1),'2027-01-01');
  assert.equal(shiftThalMonth('2027-01-01',-1),'2026-12-01');
  assert.equal(shiftThalMonth('2100-12-01',1),'2100-12-01');

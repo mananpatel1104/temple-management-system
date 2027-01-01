@@ -51,7 +51,7 @@ export function EditorLoginScreen() {
             autoComplete="name"
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
-            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10"
           />
         </div>
 
@@ -67,7 +67,7 @@ export function EditorLoginScreen() {
             autoComplete="off"
             value={pin}
             onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
-            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-center text-app-lg tracking-[0.5em] text-text-primary dark:border-white/10 dark:bg-surface-dark"
+            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-center text-app-lg tracking-[0.5em] text-text-primary dark:border-white/10"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function EditorLoginScreen() {
           <button
             type="submit"
             disabled={fullName.trim().length === 0 || pin.length < 4 || isSubmitting}
-            className="flex-1 rounded-card bg-saffron px-4 py-3 text-app-base font-semibold text-white disabled:opacity-60"
+            className="flex-1 rounded-card bg-saffron px-4 py-3 text-app-base font-semibold text-[#2b2118] disabled:opacity-60"
           >
             {isSubmitting ? t('common.loading') : t('auth.login')}
           </button>

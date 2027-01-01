@@ -42,6 +42,10 @@ def mock(route):
         if (kind in ('yuva','yuva_recording') or action!='list') and not owner:send(status=403);return
         if action in ('list','manage_list'):
             rows=[r for r in records if r['kind']==kind and (action=='manage_list' or r['state']=='published') and (not body.get('parentId') or r['parent_id']==body['parentId'])]
+            if action=='manage_list':
+                if body.get('state')=='active':rows=[r for r in rows if r['state']!='archived']
+                if body.get('state')=='archived':rows=[r for r in rows if r['state']=='archived']
+                rows=[{**r,'created_by_name':'Test Owner','updated_by_name':'Test Owner','can_edit':True} for r in rows]
             if body.get('category'):rows=[r for r in rows if r['details'].get('category')==body['category']]
             if body.get('search'):
                 q=body['search'].lower()
@@ -49,6 +53,8 @@ def mock(route):
             if body.get('from'):rows=[r for r in rows if r['content_date']>=body['from']]
             if body.get('to'):rows=[r for r in rows if r['content_date']<=body['to']]
             send({'records':rows,'total':len(rows),'today':TODAY});return
+        if action=='history':send({'total':1,'entries':[{'change_id':1,'action':'create','actor_name':'Test Owner','changed_at':TODAY+'T00:00:00Z'}]});return
+        if action=='manage_asset':send({'url':'https://example.supabase.co/pixel.png','mime':'image/png'});return
         if action=='usage':send({'storedBytes':1024,'budgetBytes':734003200});return
         if action=='create':
             r=item(kind,body['title'],body['date'],body['details']);r['id']=body['id'];records.append(r);send({'record':r});return
@@ -159,9 +165,9 @@ with sync_playwright() as p:
     guest.close()
     volunteer_ctx,page=open_for(VOLUNTEER,mobile=True);page.goto(URL+'home')
     expect(page.get_by_role('heading',name='Today’s Thal')).to_be_visible()
-    expect(page.get_by_role('link',name='Thal management')).to_be_visible()
+    expect(page.get_by_role('link',name='Thal management')).to_have_count(0)
     assert page.get_by_role('link',name='Money manager').count()==0
-    expect(page.get_by_text('Today test family',exact=True)).to_be_visible()
+    expect(page.get_by_text('Today test family',exact=True).first).to_be_visible()
     expect(page.get_by_text('Evening test replacement',exact=True)).to_be_visible()
     expect(page.get_by_text('Yesterday test family',exact=False)).to_be_visible()
     assert page.get_by_role('heading',name='Today’s Thal').bounding_box()['y']<300
@@ -194,7 +200,17 @@ with sync_playwright() as p:
     expect(page.get_by_label('Title',exact=True)).to_have_value('Synthetic new event')
     page.get_by_label('Location',exact=True).fill('Test hall');page.get_by_label('Time (India)',exact=True).fill('18:00');page.get_by_role('button',name='Save',exact=True).click()
     expect(page.get_by_text('Synthetic new event')).to_be_visible()
-    page.once('dialog',lambda d:d.accept());page.locator('article').filter(has=page.get_by_role('heading',name='Synthetic new event',exact=True)).get_by_role('button',name='Archive',exact=True).click();expect(page.get_by_role('button',name='Restore',exact=True)).to_be_visible()
+    record=page.locator('article').filter(has=page.get_by_role('heading',name='Synthetic new event',exact=True))
+    expect(record.get_by_text('Created / uploaded by: Test Owner')).to_be_visible()
+    page.once('dialog',lambda d:d.accept());record.get_by_role('button',name='Delete',exact=True).click()
+    expect(record).to_have_count(0)
+    page.get_by_role('button',name='Deleted items',exact=True).click()
+    expect(record.get_by_role('button',name='Restore',exact=True)).to_be_visible()
+    record.get_by_role('button',name='Change history',exact=True).click()
+    expect(record.get_by_text('Created · Test Owner')).to_be_visible()
+    page.once('dialog',lambda d:d.accept());record.get_by_role('button',name='Restore',exact=True).click()
+    expect(record).to_have_count(0)
+    page.get_by_role('button',name='Active items',exact=True).click();expect(record).to_be_visible()
     page.goto(URL+'temple-inbox');expect(page.get_by_text('Your Thal reminder')).to_be_visible();page.get_by_role('button',name='Notification preferences').click();page.get_by_label('Daily Darshan update').check();page.get_by_role('button',name='Save',exact=True).click();expect(page.get_by_text('Saved successfully.')).to_be_visible();assert 'darshan' in prefs['categories']
     page.locator('section').get_by_role('button',name='Notifications',exact=True).click();page.get_by_label('Private passphrase',exact=True).fill('test-only-passphrase');page.get_by_label('Confirm passphrase').fill('test-only-passphrase');page.get_by_role('button',name='Save offline',exact=True).click();expect(page.get_by_text('Encrypted copy saved.')).to_be_visible()
     saved=page.evaluate("localStorage.getItem('ssm.verified.inbox.v1')");assert saved and 'private-test-marker' not in saved

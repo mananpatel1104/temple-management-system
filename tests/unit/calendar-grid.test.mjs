@@ -4,7 +4,7 @@ import ts from 'typescript';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const asModule=src=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
-const {compactTithi,observanceMarker,loadCalendarMonth}=await import(asModule(read('src/modules/nirnay/calendarGridModel.ts')));
+const {compactTithi,observanceMarker,loadCalendarMonth,calendarMonthView}=await import(asModule(read('src/modules/nirnay/calendarGridModel.ts')));
 const days=JSON.parse(read('src/modules/nirnay/data/vadtal-2026-2027.json'));
 const day=date=>days.find(d=>d.date===date);
 test('calendar cells show original paksha, Gujarati digits, combined tithis and genuine printed observances',()=>{
@@ -38,4 +38,26 @@ test('date-specific creation uses the existing authenticated permission gate and
  const ui=read('src/modules/nirnay/CalendarEvents.tsx');assert.match(ui,/canManage\(a,'event'\)/);assert.match(ui,/token===authorized&&!offline/);
  assert.match(ui,/content-admin\?kind=event&calendarDate=/);
  const editor=read('src/modules/temple-content/ContentManager.tsx');assert.match(editor,/!canManage\(access,kind\)/);assert.match(editor,/publishContent\(token,input,file\)/);assert.match(editor,/initialDate=\{calendarDate\}/);
+});
+
+test('public calendar retains matching month only during refresh and clears on failure or offline',()=>{
+ const rows=[record('old','event','2027-01-12')];
+ const success={month:'2027-01',retry:1,records:rows,failed:false};
+ assert.deepEqual(calendarMonthView(success,'2027-01',1,false),{records:rows,offline:false,loading:false,refreshing:false,failed:false});
+ assert.deepEqual(calendarMonthView(success,'2027-01',2,false),{records:rows,offline:false,loading:false,refreshing:true,failed:false});
+ assert.deepEqual(calendarMonthView(success,'2027-02',2,false).records,[]);
+ assert.equal(calendarMonthView(success,'2027-02',2,false).loading,true);
+ assert.deepEqual(calendarMonthView(success,'2027-01',2,true),{records:[],offline:true,loading:false,refreshing:false,failed:false});
+ const failure={...success,records:[],retry:2,failed:true};
+ assert.equal(calendarMonthView(failure,'2027-01',2,false).failed,true);
+ assert.equal(calendarMonthView(failure,'2027-01',3,false).loading,true);
+});
+test('date selection stays within calendar navigation and retains festival/event words in phone cells',()=>{
+ const ui=read('src/modules/nirnay/NirnayCalendar.tsx');
+ assert.match(ui,/setParams\(\{month,date:d\},\{replace:!!selected\}\)/);
+ assert.match(ui,/requestAnimationFrame/);
+ assert.match(ui,/prefers-reduced-motion/);
+ assert.match(ui,/data-testid="calendar-observance">\{marker.title\}/);
+ const css=read('src/styles/globals.css');
+ assert.doesNotMatch(css,/\.nirnay-marker \.nirnay-label[^}]*display\s*:\s*none/);
 });

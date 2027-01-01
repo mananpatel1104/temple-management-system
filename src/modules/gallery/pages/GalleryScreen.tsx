@@ -110,7 +110,7 @@ export function GalleryScreen() {
         value={searchTerm}
         onChange={(event) => void runSearch(event.target.value)}
         placeholder={t('gallery.searchPlaceholder')}
-        className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+        className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10"
       />
 
       {isSearchActive ? (
@@ -125,7 +125,7 @@ export function GalleryScreen() {
                   key={album.album_id}
                   type="button"
                   onClick={() => navigate(`/gallery/album/${album.album_id}`)}
-                  className="flex items-center gap-3 rounded-card border border-black/10 bg-surface-light p-3 text-left dark:border-white/10 dark:bg-surface-dark"
+                  className="flex items-center gap-3 rounded-card border border-black/10 bg-surface-light p-3 text-left dark:border-white/10"
                 >
                   <AlbumThumb url={album.cover_image_url} />
                   <span className="min-w-0 flex-1 truncate text-app-base font-medium text-text-primary">
@@ -138,7 +138,7 @@ export function GalleryScreen() {
                   key={photo.photo_id}
                   type="button"
                   onClick={() => navigate(`/gallery/album/${photo.album_id}`)}
-                  className="flex items-center gap-3 rounded-card border border-black/10 bg-surface-light p-3 text-left dark:border-white/10 dark:bg-surface-dark"
+                  className="flex items-center gap-3 rounded-card border border-black/10 bg-surface-light p-3 text-left dark:border-white/10"
                 >
                   <AlbumThumb url={photo.photo_url} />
                   <span className="min-w-0 flex-1 truncate text-app-base text-text-primary">
@@ -172,7 +172,7 @@ export function GalleryScreen() {
                   key={category.id}
                   type="button"
                   onClick={() => openCategory(category.id)}
-                  className="flex w-full items-center gap-4 rounded-card border border-black/10 bg-surface-light p-4 text-left shadow-[var(--shadow-card)] transition-transform active:scale-[0.98] dark:border-white/10 dark:bg-surface-dark"
+                  className="flex w-full items-center gap-4 rounded-card border border-black/10 bg-surface-light p-4 text-left shadow-[var(--shadow-card)] transition-transform active:scale-[0.98] dark:border-white/10"
                 >
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[image:var(--gradient-devotional)] text-white">
                     <GalleryCategoryIcon name={category.icon} />

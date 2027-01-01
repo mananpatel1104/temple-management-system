@@ -48,7 +48,7 @@ export function DailyDarshanCard() {
   const galleryPath = result?.albumId ? `/gallery/album/${encodeURIComponent(result.albumId)}` : '/gallery';
 
   return (
-    <section className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-saffron/25 bg-surface-light shadow-sm dark:bg-surface-dark">
+    <section className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-saffron/25 bg-surface-light shadow-sm">
       <div className="flex items-center justify-between gap-3 px-5 py-4">
         <div>
           <h2 className="text-app-lg font-bold text-text-primary">{t('dashboard.darshan.title')}</h2>

@@ -96,7 +96,7 @@ export function RegistrationScreen() {
             autoComplete="name"
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
-            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10"
             aria-invalid={fieldError !== null}
             aria-describedby={fieldError ? 'registration-name-error' : undefined}
           />
@@ -120,7 +120,7 @@ export function RegistrationScreen() {
             autoComplete="tel"
             value={mobileNumber}
             onChange={(event) => setMobileNumber(event.target.value)}
-            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+            className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10"
           />
           <p className="text-app-sm text-text-secondary">
             {t('registration.mobileHint')}
@@ -131,7 +131,7 @@ export function RegistrationScreen() {
           <span className="block text-app-sm font-medium text-text-secondary">
             {t('registration.preferredLanguageLabel')}
           </span>
-          <p className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark">
+          <p className="w-full rounded-card border border-black/10 bg-surface-light px-4 py-3 text-app-base text-text-primary dark:border-white/10">
             {LANGUAGE_NATIVE_NAMES[language]}
           </p>
           <p className="text-app-sm text-text-secondary">
@@ -148,7 +148,7 @@ export function RegistrationScreen() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-card bg-saffron px-6 py-3 text-app-base font-semibold text-white shadow-[var(--shadow-card)] disabled:opacity-60"
+          className="w-full rounded-card bg-saffron px-6 py-3 text-app-base font-semibold text-[#2b2118] shadow-[var(--shadow-card)] disabled:opacity-60"
         >
           {isSubmitting ? t('common.loading') : t('registration.continue')}
         </button>

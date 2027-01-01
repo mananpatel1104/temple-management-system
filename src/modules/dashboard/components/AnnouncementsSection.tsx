@@ -39,7 +39,7 @@ export function AnnouncementsSection({ announcements: announcementsProp }: Annou
     ? new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(value)) : '';
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10 dark:bg-surface-dark">
+    <section className="flex min-w-0 flex-1 flex-col rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-app-lg font-bold text-text-primary">{t('nav.announcements')}</h2>
         <Link to="/announcements" className="inline-flex items-center gap-1 rounded-xl px-2 text-app-sm font-semibold text-text-primary hover:bg-cream">{t('dashboard.announcements.viewAll')} <span aria-hidden="true">→</span></Link>

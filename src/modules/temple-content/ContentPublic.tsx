@@ -1,3 +1,4 @@
+import {formatTempleDate} from '@shared/utils/formatDate';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Link,Navigate,useSearchParams} from 'react-router-dom';
 import {UiIcon} from '@app/layout/UiIcon';
@@ -33,13 +34,13 @@ export function LibrarySave({record}:{record:ContentRecord}){
  return <><button className={button} onClick={()=>{try{const entries=readSaved().filter(r=>r.id!==record.id);if(!saved)entries.push({...record,has_asset:false,asset_mime:null,asset_bytes:null});localStorage.setItem(publicLibraryKey,JSON.stringify(entries));setSaved(!saved);setError(false);}catch{setError(true);}}}>{t(key(saved?'removeOffline':'saveOffline'))}</button>{error&&<p role="alert">{t(key('assetError'))}</p>}</>;
 }
 export function ContentCard({record,today,showAsset=true,onView,summary=false,bodyElement,displayTitle}:{record:ContentRecord;today:string;showAsset?:boolean;onView?:()=>void;summary?:boolean;bodyElement?:ReactNode;displayTitle?:string}){
- const {t}=useLanguage();const d=record.details;const dates=['ladies','yuva'].includes(record.kind)?nextOccurrences(record,today,60):[];
+ const {t,language}=useLanguage();const d=record.details;const dates=['ladies','yuva'].includes(record.kind)?nextOccurrences(record,today,60):[];
  return <article className={panel+' min-w-0 space-y-3'}>
-  <div><h2 className="break-words text-app-lg font-bold">{displayTitle??record.title}</h2>{record.content_date&&<p className="text-app-sm text-text-secondary">{record.content_date}</p>}</div>
+  <div><h2 className="break-words text-app-lg font-bold">{displayTitle??record.title}</h2>{record.content_date&&<p className="text-app-sm text-text-secondary">{formatTempleDate(record.content_date,language)}</p>}</div>
   {showAsset&&<PublicAsset record={record} onView={onView}/>}
   {!summary&&d.body&&(bodyElement??<p className="whitespace-pre-wrap break-words leading-relaxed">{d.body}</p>)}
   {!summary&&<dl className="grid gap-2 text-app-sm sm:grid-cols-2">{detailFields.map(k=>d[k]?<div key={k}><dt className="text-text-secondary">{t(key(k))}</dt><dd className="whitespace-pre-wrap break-words">{d[k]}</dd></div>:null)}</dl>}
-  {dates.length>0&&<div className="rounded-xl bg-saffron/10 p-3"><p className="font-semibold">{t(key('upcoming'))}</p>{dates.slice(0,5).map(day=><p key={day}>{day} · {d.time}</p>)}</div>}
+  {dates.length>0&&<div className="rounded-xl bg-saffron/10 p-3"><p className="font-semibold">{t(key('upcoming'))}</p>{dates.slice(0,5).map(day=><p key={day}>{formatTempleDate(day,language)} · {d.time}</p>)}</div>}
   {d.url&&(record.kind==='yuva'?<a href={d.url} target="_blank" rel="noreferrer" className={button}>{t(key('joinMeet'))}</a>:<YouTubeLink url={d.url} title={record.title}/>)}
   {record.kind==='yuva_recording'&&<p className="text-app-sm text-text-secondary">{t(key('restrictedYoutube'))}</p>}
   {d.albumId&&<Link className={button} to={'/memories/'+d.albumId}>{t(key('relatedAlbum'))}</Link>}
@@ -49,8 +50,9 @@ export function ContentCard({record,today,showAsset=true,onView,summary=false,bo
 }
 const primaryLink=button+' bg-saffron/10';
 function RecordButton({record,onOpen}:{record:ContentRecord;onOpen:()=>void}){
- return <button type="button" onClick={onOpen} className="ssm-card flex w-full min-h-[64px] items-center justify-between gap-3 text-left">
-  <span className="min-w-0"><span className="block break-words font-semibold">{record.title}</span>{record.content_date&&<span className="block text-app-sm text-text-secondary">{record.content_date}</span>}</span><UiIcon name="chevron" className="shrink-0 text-saffron"/>
+ const {language}=useLanguage();
+ return <button type="button" onClick={onOpen} className="ssm-card-interactive flex w-full min-h-[64px] items-center justify-between gap-3 text-left">
+  <span className="min-w-0"><span className="block break-words font-semibold">{record.title}</span>{record.content_date&&<span className="block text-app-sm text-text-secondary">{formatTempleDate(record.content_date,language)}</span>}</span><UiIcon name="chevron" className="shrink-0 text-saffron-text"/>
  </button>;
 }
 export function ContentListView({kind,token,parentId,category,compact=false}:{kind:Kind;token?:string;parentId?:string;category?:string;compact?:boolean}){
@@ -115,7 +117,7 @@ export function ContentPage({section,albumId}:{section:'gallery'|'darshan'|'cale
  if(section==='gallery'&&selected==='darshan'){const next=new URLSearchParams(params);next.delete('tab');return <Navigate to={'/darshan'+(next.size?'?'+next:'')} replace/>;}
  return <section className="space-y-4"><header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-app-xl font-bold">{t(key(section))}</h1><ContentAdminLink/></header>
  {tabs.length>1&&!inDetail&&<nav className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">{tabs.map(k=><button key={k} className={'ssm-card min-h-[48px] text-left font-semibold '+(kind===k?' !border-saffron bg-saffron/10':'')} aria-pressed={kind===k} onClick={()=>setSelected(k)}>{t(key(k))}</button>)}</nav>}
- {section==='calendar'&&kind==='calendar_doc'&&!inDetail&&<a className="ssm-card flex items-center justify-between gap-3 font-semibold" href="https://www.vadtalmandir.org/download/view/mobile_app" target="_blank" rel="noopener noreferrer"><span>{t('library.officialNirnay')}<span className="block text-app-sm text-text-secondary font-normal">{t('library.onlineSource')}</span></span><UiIcon name="chevron" className="shrink-0 text-saffron"/></a>}
+ {section==='calendar'&&kind==='calendar_doc'&&!inDetail&&<a className="ssm-card flex items-center justify-between gap-3 font-semibold" href="https://www.vadtalmandir.org/download/view/mobile_app" target="_blank" rel="noopener noreferrer"><span>{t('library.officialNirnay')}<span className="block text-app-sm text-text-secondary font-normal">{t('library.onlineSource')}</span></span><UiIcon name="chevron" className="shrink-0 text-saffron-text"/></a>}
  {privateTab?(isOffline?<p>{t(key('online'))}</p>:!ready?<p>{t('common.loading')}</p>:session?<ContentListView key={kind+session.access_token} kind={kind} token={session.access_token}/>:<div className={panel}><p>{t(key('privateSabha'))}</p><Link to="/register" className={button}>{t('verified.signIn')}</Link></div>)
  :<ContentListView key={kind+(albumId??'')} kind={kind} parentId={albumId}/>}
  </section>;

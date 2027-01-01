@@ -151,9 +151,9 @@ export function MemberManagementScreen() {
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
           placeholder={t('memberManagement.searchPlaceholder')}
-          className="flex-1 rounded-card border border-black/10 bg-surface-light px-4 py-2 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+          className="flex-1 rounded-card border border-black/10 bg-surface-light px-4 py-2 text-app-base text-text-primary dark:border-white/10"
         />
-        <button type="submit" className="rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-white">
+        <button type="submit" className="rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-[#2b2118]">
           {t('auditLog.search')}
         </button>
       </form>
@@ -174,7 +174,7 @@ export function MemberManagementScreen() {
                 type="button"
                 onClick={() => void selectMember(member.member_id)}
                 className={`flex w-full items-center justify-between rounded-card border border-black/10 px-3 py-2 text-left text-app-sm dark:border-white/10 ${
-                  selected?.member_id === member.member_id ? 'bg-saffron/10' : 'bg-surface-light dark:bg-surface-dark'
+                  selected?.member_id === member.member_id ? 'bg-saffron/10' : 'bg-surface-light'
                 }`}
               >
                 <span className="text-text-primary">
@@ -189,7 +189,7 @@ export function MemberManagementScreen() {
       )}
 
       {selected && (
-        <div className="rounded-card border border-black/10 bg-cream/40 p-4 dark:border-white/10 dark:bg-surface-dark">
+        <div className="rounded-card border border-black/10 bg-cream/40 p-4 dark:border-white/10">
           <h2 className="text-app-lg font-semibold text-text-primary">
             {selected.full_name} <span className="text-app-sm text-text-secondary">({selected.member_id})</span>
           </h2>
@@ -222,7 +222,7 @@ export function MemberManagementScreen() {
               value={selected.role}
               disabled={isBusy}
               onChange={(event) => void handleRoleChange(event.target.value as RoleKey)}
-              className="mt-1 w-full rounded-card border border-black/10 bg-surface-light px-3 py-2 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+              className="mt-1 w-full rounded-card border border-black/10 bg-surface-light px-3 py-2 text-app-base text-text-primary dark:border-white/10"
             >
               {ASSIGNABLE_ROLES.map((role) => (
                 <option key={role} value={role}>
@@ -263,7 +263,7 @@ export function MemberManagementScreen() {
           {/* PIN reset — FR-MEM-010, only relevant to editor roles */}
           {selected.role === 'devotee' && selected.account_status === 'active' && (
             <div className="flex flex-col gap-2 rounded-card border border-saffron/40 p-3">
-              <button disabled={isBusy} onClick={() => void issueCode()} className="rounded-card bg-saffron p-3 text-white">{t('notificationPrivacy.issue')}</button>
+              <button disabled={isBusy} onClick={() => void issueCode()} className="rounded-card bg-saffron p-3 text-[#2b2118]">{t('notificationPrivacy.issue')}</button>
               {activationCode?.memberId === selected.member_id && <>
                 <p className="text-app-sm">{t('notificationPrivacy.codeHelp')}</p>
                 <output className="select-all break-all font-mono">{activationCode.code}</output>
@@ -285,13 +285,13 @@ export function MemberManagementScreen() {
                   pattern="[0-9]*"
                   value={newPin}
                   onChange={(event) => setNewPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="flex-1 rounded-card border border-black/10 bg-surface-light px-3 py-2 text-center text-app-base tracking-[0.4em] text-text-primary dark:border-white/10 dark:bg-surface-dark"
+                  className="flex-1 rounded-card border border-black/10 bg-surface-light px-3 py-2 text-center text-app-base tracking-[0.4em] text-text-primary dark:border-white/10"
                 />
                 <button
                   type="button"
                   disabled={isBusy}
                   onClick={() => void handlePinReset()}
-                  className="rounded-card bg-saffron px-4 py-2 text-app-sm font-semibold text-white disabled:opacity-60"
+                  className="rounded-card bg-saffron px-4 py-2 text-app-sm font-semibold text-[#2b2118] disabled:opacity-60"
                 >
                   {t('common.save')}
                 </button>
@@ -309,7 +309,7 @@ export function MemberManagementScreen() {
               value={notesDraft}
               onChange={(event) => setNotesDraft(event.target.value)}
               rows={3}
-              className="mt-1 w-full rounded-card border border-black/10 bg-surface-light px-3 py-2 text-app-base text-text-primary dark:border-white/10 dark:bg-surface-dark"
+              className="mt-1 w-full rounded-card border border-black/10 bg-surface-light px-3 py-2 text-app-base text-text-primary dark:border-white/10"
             />
             <button
               type="button"

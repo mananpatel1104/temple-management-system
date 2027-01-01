@@ -17,7 +17,7 @@ export function AnnouncementCard({ announcement, onSelect }: AnnouncementCardPro
     <button
       type="button"
       onClick={onSelect}
-      className="flex w-full flex-col gap-2 rounded-card border border-black/10 bg-surface-light p-4 text-left shadow-[var(--shadow-card)] dark:border-white/10 dark:bg-surface-dark"
+      className="flex w-full flex-col gap-2 rounded-card border border-black/10 bg-surface-light p-4 text-left shadow-[var(--shadow-card)] dark:border-white/10"
     >
       <div className="flex flex-wrap items-center gap-2">
         <AnnouncementCategoryBadge category={announcement.category} />

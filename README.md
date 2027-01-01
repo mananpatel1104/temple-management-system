@@ -1,21 +1,8 @@
-# Shree Swaminarayan Mandir — Progressive Web Application
+# Heranj Satsang — Progressive Web Application
 
-Official temple management PWA for Shree Swaminarayan Mandir, Vadtal.
-Built to a ₹0-budget architecture per the project SRS/SDD: React 18 +
-Vite + TypeScript on the frontend, Supabase (PostgreSQL + Edge
-Functions + Storage) on the backend, deployed as a static site on
-GitHub Pages and installable as a PWA.
+Official temple management PWA for Heranj Swaminarayan Mandir. React, Vite and TypeScript frontend; Supabase PostgreSQL, Auth, Edge Functions and Storage backend. Static GitHub Pages deployment and installable PWA.
 
-> **Status:** In active development, module by module. Several modules
-> (Authentication, Dashboard, Library, Gallery, Announcements,
-> Notifications, Live Darshan & Katha, Member Management, Audit Log,
-> Settings — language only) have real, RBAC-secured implementations;
-> others (Money Manager, Panchang/Nirnay, Daily Thal, Search) remain
-> reserved empty structure under `src/modules/*`. See
-> `docs/IMPLEMENTATION_CHECKLIST.md` for the authoritative, requirement-
-> by-requirement status — note that file itself may lag the latest task
-> by a task or two and should be re-verified before relying on it for a
-> release decision.
+The verified release includes public Darshan, Gallery, Nirnay and Choghadiya, Sabha, Announcements and Devotional Library; verified accounts, individually authorized Thal and private Money Manager, administrator permissions and Temple Inbox. Consult the release-specific documents in docs/ before changing production.
 
 ## Tech Stack
 
@@ -23,9 +10,9 @@ GitHub Pages and installable as a PWA.
 | -------------- | ---------------------------------------------- |
 | Frontend       | React 18, Vite, TypeScript                     |
 | Styling        | Tailwind CSS (mobile-first, Light/Dark themes) |
-| Routing        | React Router v6                                |
+| Routing        | React Router v7                                |
 | Backend        | Supabase (PostgreSQL, Edge Functions, Storage) |
-| Auth           | Custom PIN-based (NOT Supabase Auth)           |
+| Auth           | Supabase Auth (verified production); legacy PIN routes disabled in production           |
 | Offline / PWA  | vite-plugin-pwa (Workbox) + Web App Manifest   |
 | Hosting        | GitHub Pages (static, free tier)               |
 | Lint / Format  | ESLint + Prettier (+ Tailwind class sorting)   |
