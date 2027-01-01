@@ -7,3 +7,8 @@ export const INTRO_CREDIT_LABEL = 'Created by';
 export function shouldShowIntro(pathname: string, search: string, hash: string, seen: boolean) {
   return !seen && (pathname === '/' || pathname === '/home' || pathname === '/home/') && !search && !hash;
 }
+
+/** Restart one visual pass if the audio begins too late to finish cleanly. */
+export function shouldRestartIntroForPlayback(elapsedMs: number, userRequested: boolean) {
+  return userRequested || elapsedMs > 300;
+}

@@ -1,4 +1,5 @@
 import {DEVELOPER_NAME} from '@app/intro/introModel';
+import { useGreetingSource } from '@app/intro/greetingSource';
 import { PolicyLinks } from '@app/legal/PolicyLinks';
 import {templeContentPreview} from '@config/env';
 import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
@@ -55,6 +56,7 @@ export function MoreScreen() {
   const { member, editorSession, isEditorMode, hasPermission, exitEditorMode, logout } = useAuth();
   const navigate = useNavigate();
   const {session}=useVerifiedSession();
+  const greeting = useGreetingSource();
 
   const [isChangePinOpen, setIsChangePinOpen] = useState(false);
   const [changePinError, setChangePinError] = useState<string | null>(null);
@@ -233,6 +235,12 @@ export function MoreScreen() {
         <h2 id="about-app-title" className="mb-2 text-app-base font-semibold">{t('intro.about')}</h2>
         <p className="text-app-sm text-text-secondary">{t('intro.developed')}</p>
         <p className="font-semibold">{DEVELOPER_NAME}</p>
+        <div className="mt-3">
+          <p className="mb-1 text-app-sm text-text-secondary">{t('intro.hearGreeting')}</p>
+          <audio controls preload="none" className="w-full max-w-sm" aria-label={t('intro.hearGreeting')}
+            src={greeting.source} onError={greeting.onError} />
+          {greeting.failed && <p role="status" className="text-app-sm text-text-secondary">{t('intro.greetingUnavailable')}</p>}
+        </div>
         <div className="mt-3 border-t border-black/10 pt-3 dark:border-white/10">
           <p className="text-app-sm text-text-secondary">{t('legal.support')}</p>
           <a className="inline-flex items-center break-all underline text-app-sm" href="mailto:laxminarayantempleheranj@gmail.com">laxminarayantempleheranj@gmail.com</a>

@@ -26,6 +26,7 @@
   },
   "intro": {
     "hearGreeting": "अभिवादन सुनें",
+    "greetingUnavailable": "अभिवादन उपलब्ध नहीं है। फिर से प्रयास करें।",
     "label": "ऐप परिचय",
     "portrait": "घनश्याम महाराज",
     "developed": "डिज़ाइन और विकास",
