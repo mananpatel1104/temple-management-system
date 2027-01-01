@@ -38,3 +38,22 @@ test('main section Back ignores unrelated previously visited sections',()=>{
  assert.deepEqual(backDecision('/memories/id','',{path:'/gallery',search:'?tab=darshan'}),{target:'/gallery',pop:false});
  assert.deepEqual(backDecision('/darshan','?date=2027-01-01&view=id',{path:'/calendar',search:''}),{target:'/darshan?date=2027-01-01',pop:false});
 });
+
+test('Nirnay and authorized workspaces retain logical single-level parents',()=>{
+ assert.equal(parentPage('/calendar','?month=2027-01&date=2027-01-19'),'/calendar?month=2027-01');
+ assert.equal(parentPage('/calendar','?tab=festival&date=2027-01-19'),'/calendar?tab=festival');
+ assert.equal(parentPage('/calendar','?tab=local_panchang'),'/calendar?tab=calendar_doc');
+ assert.equal(parentPage('/calendar','?tab=local_festival'),'/calendar?tab=festival');
+ assert.equal(parentPage('/thal','?section=roster'),'/thal');
+});
+
+test('calculated and printed Choghadiya keep the selected date and return to the original Nirnay detail',()=>{
+ assert.equal(parentPage('/calendar','?tab=choghadiya_reference&solarDate=2027-01-02&fromDate=2027-01-01&weekday=6'),'/calendar?tab=choghadiya&solarDate=2027-01-02&fromDate=2027-01-01');
+ assert.equal(parentPage('/calendar','?tab=choghadiya&solarDate=2027-01-02&fromDate=2027-01-01'),'/calendar?month=2027-01&date=2027-01-01');
+ assert.equal(parentPage('/calendar','?tab=choghadiya'),'/calendar');
+});
+
+test('Back from a date-prefilled temple event returns to its selected Nirnay day',()=>{
+ assert.equal(parentPage('/content-admin','?kind=event&calendarDate=2027-01-19'),'/calendar?month=2027-01&date=2027-01-19');
+ assert.equal(parentPage('/content-admin','?kind=library&calendarDate=2027-01-19'),'/content-admin');
+});

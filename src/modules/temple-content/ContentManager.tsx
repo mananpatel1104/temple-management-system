@@ -1,28 +1,28 @@
 import {functionsClient} from '@shared/lib/functionsClient';
 import {useEffect,useState,type FormEvent} from 'react';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {UiIcon} from '@app/layout/UiIcon';
 import {useLanguage} from '@app/providers/LanguageProvider';
 import {useOffline} from '@app/providers/OfflineProvider';
 import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
 import type {TranslationKey} from '@i18n/i18n.config';
 import {contentApi,publishContent} from './contentService';
-import {canManage,categories,indiaToday,kinds,type Access,type Kind,type ContentRecord,type ContentList,type RecordDetails} from './contentModel';
+import {canManage,categories,indiaToday,kinds,validRecordDate,type Access,type Kind,type ContentRecord,type ContentList,type RecordDetails} from './contentModel';
 import {button,panel,field,primary} from './contentUi';
 const k=(name:string)=>('content.'+name) as TranslationKey;
 const dateKinds:Kind[]=['album','photo','video','darshan','festival','event','panchang','calendar_doc','ladies','yuva','yuva_recording'];
 const assetKinds:Kind[]=['photo','video','darshan','calendar_doc','library'];
 const schema:Record<Kind,(keyof RecordDetails)[]>={album:['category','body'],photo:['body','download'],video:['body'],darshan:['body','download'],festival:['source','significance','history','schedule','body','albumId'],event:['location','time','schedule','body','albumId'],panchang:['source','tithi','paksha','maas','sunrise','sunset'],calendar_doc:['source','category','body'],library:['category','language','chapter','source','body','url'],ladies:['location','time','weekly','exceptions','body'],yuva:['time','weekly','exceptions','url','body'],yuva_recording:['url','body'],announcement:['body'],temple_info:['source','body'],live_darshan:['url','body']};
 const requiredFields=['source','tithi','paksha','maas','time','location','category','language'];
-function Editor({kind,record,token,albums,onDone,onClose}:{kind:Kind;record:ContentRecord|null;token:string;albums:ContentRecord[];onDone:()=>void;onClose:()=>void}){
- const {t}=useLanguage();const [title,setTitle]=useState(record?.title??'');const [date,setDate]=useState(record?.content_date??indiaToday());const [details,setDetails]=useState<RecordDetails>(record?.details??(kind==='library'?{category:'granths',language:'original'}:{}));const [exceptions,setExceptions]=useState(record?.details.exceptions?.join(', ')??'');const [parent,setParent]=useState(record?.parent_id??'');const [file,setFile]=useState<File>();const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+function Editor({kind,record,token,albums,onDone,onClose,initialDate}:{kind:Kind;record:ContentRecord|null;token:string;albums:ContentRecord[];onDone:(date:string)=>void;onClose:()=>void;initialDate?:string}){
+ const {t}=useLanguage();const [title,setTitle]=useState(record?.title??'');const [date,setDate]=useState(record?.content_date??initialDate??indiaToday());const [details,setDetails]=useState<RecordDetails>(record?.details??(kind==='library'?{category:'granths',language:'original'}:{}));const [exceptions,setExceptions]=useState(record?.details.exceptions?.join(', ')??'');const [parent,setParent]=useState(record?.parent_id??'');const [file,setFile]=useState<File>();const [busy,setBusy]=useState(false);const [error,setError]=useState('');
  const set=(name:keyof RecordDetails,value:string|boolean)=>setDetails(d=>({...d,[name]:value}));
- const submit=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');
+ const submit=async(e:FormEvent)=>{e.preventDefault();const form=e.currentTarget as HTMLFormElement;setBusy(true);setError('');
   try{const d={...details};if(schema[kind].includes('exceptions'))d.exceptions=exceptions.split(',').map(s=>s.trim()).filter(Boolean);
    const input={kind,title,date:dateKinds.includes(kind)?date:null,details:d,parentId:parent||null};
    if(record)await contentApi.write(token,{...input,action:'edit',id:record.id,revision:record.revision});
    else await publishContent(token,input,file);
-   onDone();
+   form.removeAttribute('data-unsaved');onDone(date);
   }catch(e){setError(e instanceof Error?e.message:'request_unavailable');}finally{setBusy(false);}
  };
  const textField=(name:keyof RecordDetails)=>{
@@ -38,7 +38,7 @@ function Editor({kind,record,token,albums,onDone,onClose}:{kind:Kind;record:Cont
  return <form data-protect-draft onSubmit={submit} className={panel+' space-y-4'}>
  <h2 className="font-bold text-app-lg">{t(k(record?'edit':'add'))} · {t(k(kind))}</h2>
  <label>{t(k('title'))}<input className={field} value={title} onChange={e=>setTitle(e.target.value)} required maxLength={150}/></label>
- {dateKinds.includes(kind)&&<label>{t(k('date'))}<input className={field} type="date" required value={date} onChange={e=>setDate(e.target.value)} min="1900-01-01" max="2200-12-31"/></label>}
+ {dateKinds.includes(kind)&&<label>{t(k('date'))}<input className={field} type="date" required value={date} onChange={e=>setDate(e.target.value)} min={initialDate?"2000-01-01":"1900-01-01"} max={initialDate?"2099-12-31":"2200-12-31"}/></label>}
  {!record&&['photo','video'].includes(kind)&&<label>{t(k('album'))}<select className={field} required value={parent} onChange={e=>setParent(e.target.value)}><option value="">—</option>{albums.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
  {schema[kind].map(textField)}
  {!record&&assetKinds.includes(kind)&&<label>{t(k('file'))}<input className={field} type="file" accept={kind==='photo'||kind==='darshan'?'image/jpeg,image/png':kind==='video'?'video/mp4,video/webm':kind==='calendar_doc'?'application/pdf':'application/pdf,audio/mpeg,audio/mp4,audio/ogg,image/jpeg,image/png'} required={kind!=='library'} onChange={e=>setFile(e.target.files?.[0])}/><span className="text-app-sm text-text-secondary">{t(k(kind==='video'?'videoLimit':'fileLimit'))}</span></label>}
@@ -52,7 +52,7 @@ function Attendance({record,token}:{record:ContentRecord;token:string}){
  return <div><button className={button} onClick={()=>{setOpen(!open);if(!open)void load();}}>{t(k('attendance'))}</button>{open&&<form data-protect-draft className="mt-3 space-y-2" onSubmit={e=>{e.preventDefault();void load(true,e.currentTarget);}}><label>{t(k('date'))}<input className={field} type="date" max={indiaToday()} required value={date} onChange={e=>setDate(e.target.value)}/></label><label>{t(k('attendanceCount'))}<input className={field} type="number" min={0} max={10000} required value={count} onChange={e=>setCount(e.target.value)}/></label><button className={button}>{t('common.save')}</button>{failed&&<p role="alert">{t(k('saveError'))}</p>}{rows.map(r=><p key={r.meeting_date}>{r.meeting_date}: {r.attendee_count}</p>)}</form>}</div>;
 }
 function Workspace({token}:{token:string}){
- const {t}=useLanguage();const [access,setAccess]=useState<Access|null>(null);const [params,setParams]=useSearchParams();const requested=params.get('kind') as Kind;const selected=kinds.includes(requested);const kind:Kind=selected?requested:'album';const [data,setData]=useState<ContentList|null>(null);const [albums,setAlbums]=useState<ContentRecord[]>([]);const [version,setVersion]=useState(0);const [offset,setOffset]=useState(0);const [form,setForm]=useState<ContentRecord|null|undefined>(undefined);const [error,setError]=useState(false);const [busy,setBusy]=useState(false);const [usage,setUsage]=useState<{storedBytes:number;budgetBytes:number}|null>(null);
+ const {t}=useLanguage();const navigate=useNavigate();const [access,setAccess]=useState<Access|null>(null);const [params,setParams]=useSearchParams();const requested=params.get('kind') as Kind;const selected=kinds.includes(requested);const kind:Kind=selected?requested:'album';const requestedCalendarDate=params.get('calendarDate');const calendarDate=kind==='event'&&validRecordDate(requestedCalendarDate)&&requestedCalendarDate>='2000-01-01'&&requestedCalendarDate<='2099-12-31'?requestedCalendarDate:undefined;const [data,setData]=useState<ContentList|null>(null);const [albums,setAlbums]=useState<ContentRecord[]>([]);const [version,setVersion]=useState(0);const [offset,setOffset]=useState(0);const [form,setForm]=useState<ContentRecord|null|undefined>(calendarDate?null:undefined);const [error,setError]=useState(false);const [busy,setBusy]=useState(false);const [usage,setUsage]=useState<{storedBytes:number;budgetBytes:number}|null>(null);
  useEffect(()=>{let live=true;contentApi.access(token).then(a=>{if(live)setAccess(a);},()=>{if(live)setError(true);});return()=>{live=false;};},[token]);
  useEffect(()=>{if(!selected||!access||!canManage(access,kind))return;let live=true;setData(null);setError(false);
   contentApi.list(kind,{offset},token,true).then(r=>{if(live)setData(r);},()=>{if(live)setError(true);});
@@ -62,6 +62,7 @@ function Workspace({token}:{token:string}){
  useEffect(()=>{const timer=window.setInterval(()=>{contentApi.access(token).then(a=>{setAccess(a);if(!canManage(a,kind)){setForm(undefined);setData(null);}},()=>{setAccess({owner:false,permissions:[]});setForm(undefined);setData(null);});},60000);return()=>clearInterval(timer);},[token,kind]);
  const permitted=access?kinds.filter(x=>canManage(access,x)):[];
  const refresh=()=>{setForm(undefined);setVersion(n=>n+1);};
+ const returnToCalendar=(date:string)=>navigate('/calendar?month='+date.slice(0,7)+'&date='+date,{replace:true});
  const change=async(r:ContentRecord)=>{if(!window.confirm(t(k('confirmChange'))))return;setBusy(true);setError(false);try{await contentApi.write(token,{action:r.state==='pending'?'finalize':r.state==='archived'?'restore':'archive',kind:r.kind,id:r.id,revision:r.revision});refresh();}catch{setError(true);}finally{setBusy(false);}};
  if(!access)return <p role="status">{t(error?k('loadError'):'common.loading')}</p>;
  if(!permitted.length)return <p role="alert">{t(k('denied'))}</p>;
@@ -71,7 +72,7 @@ function Workspace({token}:{token:string}){
  <div className={panel+' space-y-3'}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-app-lg font-semibold">{t(k(kind))}</h2><Link className={button} to="/content-admin">{t('ui.chooseModule')}</Link></div>
  {usage&&<div><p className="text-app-sm text-text-secondary">{t(k('storage'))}: {(usage.storedBytes/1048576).toFixed(1)} / {(usage.budgetBytes/1048576).toFixed(0)} MB</p><progress className="w-full" value={Math.min(usage.storedBytes,usage.budgetBytes)} max={usage.budgetBytes}/></div>}
  <button className={primary} onClick={()=>setForm(null)}>{t(k('add'))}</button></div>
- {form!==undefined&&<Editor key={kind+(form?.id??'new')} kind={kind} record={form} token={token} albums={albums} onDone={refresh} onClose={()=>setForm(undefined)}/>}
+ {form!==undefined&&<Editor key={kind+(form?.id??'new')} kind={kind} record={form} token={token} albums={albums} initialDate={calendarDate} onDone={date=>{if(calendarDate&&!form)returnToCalendar(date);else refresh();}} onClose={()=>calendarDate?returnToCalendar(calendarDate):setForm(undefined)}/>}
  {error&&<p role="alert" className="text-danger">{t(k('saveError'))}</p>}
  {form===undefined&&(!data?<p role="status">{t('common.loading')}</p>:<><div className="grid gap-3 sm:grid-cols-2">{data.records.map(r=><article className={panel+' space-y-2'} key={r.id}><h2 className="font-semibold break-words">{r.title}</h2><p className="text-app-sm text-text-secondary">{r.content_date??''} · {t(k(r.state))} · v{r.revision}</p>
  <div className="flex flex-wrap gap-2">{r.state!=='pending'&&<button className={button} onClick={()=>setForm(r)} disabled={busy}>{t(k('edit'))}</button>}<button className={button} onClick={()=>void change(r)} disabled={busy}>{t(k(r.state==='pending'?'finalize':r.state==='archived'?'restore':'archive'))}</button></div>{r.kind==='ladies'&&<Attendance record={r} token={token}/>}</article>)}</div>
@@ -82,5 +83,5 @@ function Workspace({token}:{token:string}){
 export function ContentManager(){
  const {t}=useLanguage();const {session,ready}=useVerifiedSession();const {isOffline}=useOffline();const [params]=useSearchParams();
  return <section className="mx-auto max-w-5xl w-full space-y-4 py-4"><header className="flex justify-between items-center gap-3 flex-wrap"><h1 className="text-app-xl font-bold">{t(k('manage'))}</h1></header>
- {isOffline?<p>{t(k('online'))}</p>:!ready?<p>{t('common.loading')}</p>:session?<Workspace token={session.access_token} key={session.access_token+':'+(params.get('kind')??'')}/>:<Link className={button} to="/register">{t('verified.signIn')}</Link>}</section>;
+ {isOffline?<p>{t(k('online'))}</p>:!ready?<p>{t('common.loading')}</p>:session?<Workspace token={session.access_token} key={session.access_token+':'+(params.get('kind')??'')+':'+(params.get('calendarDate')??'')}/>:<Link className={button} to="/register">{t('verified.signIn')}</Link>}</section>;
 }

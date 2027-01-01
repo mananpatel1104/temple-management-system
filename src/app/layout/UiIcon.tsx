@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-export type IconName='home'|'darshan'|'calendar'|'library'|'more'|'gallery'|'sabha'|'bell'|'back'|'chevron'|'thal'|'finance'|'info'|'shield'|'user'|'music'|'lamp'|'settings'|'announcements';
+export type IconName='home'|'darshan'|'calendar'|'library'|'more'|'gallery'|'sabha'|'bell'|'back'|'chevron'|'thal'|'finance'|'info'|'shield'|'user'|'music'|'lamp'|'settings'|'announcements'|'clock';
 const paths:Record<IconName,ReactNode>={
+ clock:<><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
  home:<><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></>,
  darshan:<><path d="M12 2c2.5 3.4 4 6 4 9a4 4 0 0 1-8 0c0-3 1.5-5.6 4-9Z"/><path d="M3 13c0 5 4 8 9 8s9-3 9-8c-3 0-6 1-9 4-3-3-6-4-9-4Z"/></>,
  calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></>,

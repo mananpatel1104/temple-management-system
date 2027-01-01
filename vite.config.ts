@@ -68,6 +68,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: process.env.VITE_APP_ENV !== 'production',
+    // The annual public calendar is separately hashed and precached.
+    rollupOptions: { output: { manualChunks(id) { if (id.includes('/src/modules/nirnay/data/')) return 'nirnay-data'; } } },
     chunkSizeWarningLimit: 900,
   },
 });

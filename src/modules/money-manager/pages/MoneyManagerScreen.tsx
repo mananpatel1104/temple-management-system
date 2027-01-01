@@ -60,10 +60,10 @@ function CashWorkspace({token}:{token:string}) {
  const changeTab=(v:Tab)=>{setTab(v);setReceipt(null);setError('');setNotice('');if(v==='history')setEntryId(undefined);};
  return <>
   {!tab&&<BalanceCards totals={data.all_time}/>}
-  <div className={tab?"flex flex-wrap gap-2":"grid grid-cols-1 gap-3 sm:grid-cols-3"}>
-   {(['transactions','reports','history'] as const).map(v=><button key={v} className={tab?btn+(tab===v?' border-saffron/50 bg-saffron/10':''):'ssm-card flex min-h-[76px] items-center justify-between gap-2 font-semibold text-left'} disabled={busy||tab===v} aria-pressed={tab===v} onClick={()=>changeTab(v)}>{t(`finance.${v}` as const)}{!tab&&<UiIcon name="chevron" className="text-saffron"/>}</button>)}
-   <button className={btn+' ml-auto'} disabled={busy} onClick={()=>{setReceipt(null);setError('');setNotice('');setRetry(n=>n+1);}}>{t('admin.refresh')}</button>
-  </div>
+  {!tab&&<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+   {(['transactions','reports','history'] as const).map(v=><button key={v} className="ssm-card min-h-[108px] flex flex-col gap-2 items-start justify-between text-left font-semibold" disabled={busy} onClick={()=>changeTab(v)}><span className="ssm-tile-icon"><UiIcon name={v==='transactions'?'finance':v==='reports'?'library':'calendar'}/></span><span className="flex w-full items-center justify-between gap-1">{t(`finance.${v}` as const)}<UiIcon name="chevron" size={18} className="text-saffron shrink-0"/></span></button>)}
+  </div>}
+  <div className="flex items-center justify-between gap-2">{!tab&&<h2 className="font-semibold">{t('ui.chooseModule')}</h2>}<button className={btn} disabled={busy} onClick={()=>{setReceipt(null);setError('');setNotice('');setRetry(n=>n+1);}}>{t('admin.refresh')}</button></div>
   {error&&<div className={box+' text-danger'} role="alert">{error}</div>}
   {notice&&<p className={box+' text-success'} role="status">{notice}</p>}
   {tab&&receipt&&<ReceiptViewer key={receipt.entry_id+'-'+receipt.revision} entry={receipt} token={token} onClose={()=>setReceipt(null)}/>}

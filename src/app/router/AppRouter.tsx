@@ -31,6 +31,8 @@ import {
 } from './RouteGuards';
 import { appRoutes, REGISTRATION_PATH, EDITOR_LOGIN_PATH, MEMBER_MANAGEMENT_PATH, AUDIT_LOG_PATH } from './routes.config';
 
+const NirnayCalendar=lazy(()=>import('@modules/nirnay/NirnayCalendar').then(m=>({default:m.NirnayCalendar})));
+
 const ContentManager=lazy(()=>import('@modules/temple-content/ContentManager').then(m=>({default:m.ContentManager})));
 
 const TempleInbox=lazy(()=>import('@modules/temple-content/TempleInbox').then(m=>({default:m.TempleInbox})));
@@ -82,7 +84,7 @@ export function AppRouter() {
               ))}
               {templeContentPreview&&<>
               <Route path="darshan" element={<ContentPage section="darshan"/>}/>
-              <Route path="calendar" element={<ContentPage section="calendar"/>}/>
+              <Route path="calendar" element={<NirnayCalendar/>}/>
               <Route path="sabha" element={<ContentPage section="sabha"/>}/>
               <Route path="devotional-library" element={<LegacyLibrary/>}/>
               <Route path="temple-info" element={<ContentPage section="info"/>}/>

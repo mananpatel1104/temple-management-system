@@ -14,6 +14,7 @@ def item(kind,title,date=TODAY,details=None,parent=None,has_asset=False):
     return dict(id=str(uuid.uuid4()),kind=kind,title=title,content_date=date,details=details or {},parent_id=parent,has_asset=has_asset,asset_mime='image/png' if has_asset else None,asset_bytes=100 if has_asset else None,revision=1,state='published',created_at=TODAY+'T00:00:00Z',updated_at=TODAY+'T00:00:00Z')
 album=item('album','Synthetic festival album')
 records=[album,item('photo','Synthetic photo',parent=album['id'],has_asset=True,details={'download':True}),item('darshan','Synthetic Darshan',has_asset=True),item('ladies','Synthetic ladies gathering',details={'time':'17:00','location':'Test hall','weekly':True}),item('yuva','Restricted test meeting',date='2027-01-02',details={'time':'19:00','weekly':True,'url':'https://meet.google.com/abc-defg-hij'}),item('panchang','Synthetic Panchang',details={'source':'test only','tithi':'Test tithi','paksha':'Test paksha','maas':'Test month'}),item('announcement','Synthetic announcement',details={'body':'Test announcement details'}),item('library','Synthetic devotional text',details={'category':'granths','language':'original','source':'test only','body':'Sample testing text'})]
+records.append(item('event','Synthetic calendar event',date='2027-01-19',details={'time':'17:00','location':'Test hall','body':'Test calendar event body'}))
 prefs={'categories':['festival','thal','sabha','announcements'],'quiet_start':'22:00:00','quiet_end':'07:00:00','push_enabled':False}
 notice={'id':str(uuid.uuid4()),'category':'thal','event_key':'private-test-marker','target_date':TODAY,'created_at':TODAY+'T00:00:00Z','read_at':None}
 PIXEL='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ncX8AAAAASUVORK5CYII='
@@ -89,7 +90,15 @@ with sync_playwright() as p:
     page.goto(URL+'announcements');assert page.get_by_text('Test announcement details').count()==0
     page.get_by_role('button',name=re.compile('Synthetic announcement')).click();expect(page.get_by_text('Test announcement details')).to_be_visible()
     page.get_by_role('button',name='Back',exact=True).click();assert page.get_by_text('Test announcement details').count()==0
-    page.goto(URL+'calendar');expect(page.get_by_text('Synthetic Panchang')).to_be_visible()
+    page.goto(URL+'calendar?month=2027-01&date=2027-01-19');expect(page.locator('article[aria-label="Daily Panchang"]').get_by_text('પુત્રદા એકાદશી',exact=True)).to_be_visible()
+    expect(page.get_by_test_id('nirnay-date-2027-01-01').get_by_test_id('calendar-tithi')).to_have_text('વદ ૯')
+    expect(page.get_by_test_id('nirnay-date-2027-01-03').get_by_test_id('calendar-observance')).to_have_text('સફલા એકાદશી')
+    expect(page.get_by_test_id('nirnay-date-2027-01-19').get_by_test_id('calendar-local-event')).to_contain_text('Synthetic calendar event')
+    expect(page.get_by_text('Test calendar event body')).to_be_visible()
+    expect(page.get_by_role('link',name='Add event on this date')).to_have_count(0)
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.get_by_role('link',name='Festivals & vrats').click();expect(page.get_by_role('heading',name='Festivals & vrats')).to_be_visible()
+    page.goto(URL+'calendar?tab=local_panchang');expect(page.get_by_text('Synthetic Panchang')).to_be_visible()
     page.goto(URL+'sabha');expect(page.get_by_text('Synthetic ladies gathering')).to_be_visible();page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();expect(page.get_by_text('Only selected members',exact=False)).to_be_visible();assert page.get_by_text('Restricted test meeting').count()==0
     page.goto(URL+'library');page.get_by_role('searchbox',name='Search all readings').fill('Synthetic devotional');page.get_by_role('button',name=re.compile('Synthetic devotional text')).click();expect(page.get_by_text('Sample testing text')).to_be_visible();page.get_by_role('button',name='Save offline',exact=True).click();page.evaluate("window.dispatchEvent(new Event('offline'))");expect(page.get_by_text('Sample testing text')).to_be_visible()
     # Original Gujarati readings are public and bundled, even after going offline.
@@ -116,7 +125,7 @@ with sync_playwright() as p:
     expect(page).to_have_url(URL+'library/nitya-niyam')
     assert page.get_by_text(re.compile(r'\.(txt|docx)$')).count()==0
     page.locator('a[href*="/library/nitya-niyam/"]').first.click()
-    page.get_by_role('link',name='Calendar',exact=True).click()
+    page.get_by_role('link',name='Nirnay',exact=True).click()
     page.get_by_role('link',name='Library',exact=True).click()
     page.get_by_role('button',name='Back',exact=True).click();expect(page).to_have_url(URL+'home')
     page.goto(URL+'library/granths');expect(page.locator('a[href="https://www.vadtalmandir.org/vachnamrut/vachnamrut_book/"]')).to_be_visible()
@@ -127,9 +136,31 @@ with sync_playwright() as p:
             page.goto(URL+legacy);expect(page).to_have_url(URL+destination)
         page.goto(URL+'register');expect(page.get_by_text('Sign in to access your devotee account and assigned features.')).to_be_visible()
         expect(page.get_by_role('button',name='Continue with Google')).to_be_visible()
+    page.goto(URL+'calendar?tab=choghadiya&solarDate=2027-01-01&fromDate=2027-01-01')
+    expect(page.get_by_test_id('choghadiya-screen')).to_be_visible()
+    expect(page.get_by_test_id('choghadiya-day-period')).to_have_count(8)
+    expect(page.get_by_test_id('choghadiya-night-period')).to_have_count(8)
+    expect(page.get_by_label('Location')).to_have_value('heranj')
+    page.get_by_role('button',name='Next date').click()
+    expect(page.get_by_label('Select date')).to_have_value('2027-01-02')
+    page.get_by_role('link',name='Original printed Choghadiya table').click()
+    expect(page.get_by_role('heading',name='Original printed Choghadiya table')).to_be_visible()
+    page.get_by_role('button',name='Back',exact=True).click()
+    expect(page.get_by_label('Select date')).to_have_value('2027-01-02')
+    page.get_by_role('button',name='Back',exact=True).click()
+    expect(page).to_have_url(URL+'calendar?month=2027-01&date=2027-01-01')
+    page.goto(URL+'calendar?tab=choghadiya')
+    expect(page.get_by_test_id('current-choghadiya')).to_be_visible()
+    page.get_by_label('Location').select_option('custom')
+    page.get_by_label('Latitude (°N)').fill('23.03')
+    page.get_by_label('Longitude (°E)').fill('72.58')
+    page.get_by_role('button',name='Apply location').click()
+    expect(page.get_by_test_id('choghadiya-day-period')).to_have_count(8)
     guest.close()
     volunteer_ctx,page=open_for(VOLUNTEER,mobile=True);page.goto(URL+'home')
     expect(page.get_by_role('heading',name='Today’s Thal')).to_be_visible()
+    expect(page.get_by_role('link',name='Thal management')).to_be_visible()
+    assert page.get_by_role('link',name='Money manager').count()==0
     expect(page.get_by_text('Today test family',exact=True)).to_be_visible()
     expect(page.get_by_text('Evening test replacement',exact=True)).to_be_visible()
     expect(page.get_by_text('Yesterday test family',exact=False)).to_be_visible()
@@ -140,11 +171,20 @@ with sync_playwright() as p:
     page.evaluate("window.dispatchEvent(new Event('offline'))");expect(page.get_by_role('heading',name='Today’s Thal')).to_have_count(0)
     volunteer_ctx.close()
     ordinary,page=open_for(DEV)
-    page.goto(URL+'home');expect(page.get_by_text('Synthetic Darshan',exact=False)).to_be_visible();expect(page.get_by_role('heading',name='Today’s Thal')).to_have_count(0)
-    page.goto(URL+'content-admin');expect(page.get_by_text('Your account does not have permission',exact=False)).to_be_visible()
+    page.goto(URL+'home');expect(page.get_by_text('Synthetic Darshan',exact=False)).to_be_visible();expect(page.get_by_role('heading',name='Today’s Thal')).to_have_count(0);expect(page.get_by_role('link',name='Thal management')).to_have_count(0)
+    page.goto(URL+'content-admin?kind=event&calendarDate=2027-01-19');expect(page.get_by_text('Your account does not have permission',exact=False)).to_be_visible()
     page.goto(URL+'sabha');page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();expect(page.get_by_text('Unable to load records',exact=False)).to_be_visible();assert page.get_by_text('Restricted test meeting').count()==0
     ordinary.close()
     ctx,page=open_for(OWNER)
+    page.goto(URL+'calendar?month=2027-01&date=2027-01-19')
+    page.get_by_role('link',name='Add event on this date').click()
+    expect(page.get_by_label('Date',exact=True)).to_have_value('2027-01-19')
+    page.get_by_label('Title',exact=True).fill('Synthetic event added from calendar')
+    page.get_by_label('Location',exact=True).fill('Test hall')
+    page.get_by_label('Time (India)',exact=True).fill('19:30')
+    page.get_by_role('button',name='Save',exact=True).click()
+    expect(page).to_have_url(URL+'calendar?month=2027-01&date=2027-01-19')
+    expect(page.get_by_role('heading',name='Synthetic event added from calendar')).to_be_visible()
     page.goto(URL+'sabha');page.get_by_role('button',name='Yuvamandal Sabha',exact=True).click();page.get_by_role('button',name=re.compile('Restricted test meeting')).click();expect(page.get_by_role('link',name='Join Google Meet')).to_be_visible();assert 'view=private' in page.url
     page.goto(URL+'administrator');expect(page.get_by_role('link',name='Members & permissions')).to_be_visible()
     if os.getenv('UI_SCREENSHOT_DIR'):page.screenshot(path=os.path.join(os.environ['UI_SCREENSHOT_DIR'],'admin-desktop.png'))
@@ -154,7 +194,7 @@ with sync_playwright() as p:
     expect(page.get_by_label('Title',exact=True)).to_have_value('Synthetic new event')
     page.get_by_label('Location',exact=True).fill('Test hall');page.get_by_label('Time (India)',exact=True).fill('18:00');page.get_by_role('button',name='Save',exact=True).click()
     expect(page.get_by_text('Synthetic new event')).to_be_visible()
-    page.once('dialog',lambda d:d.accept());page.get_by_role('button',name='Archive',exact=True).click();expect(page.get_by_role('button',name='Restore',exact=True)).to_be_visible()
+    page.once('dialog',lambda d:d.accept());page.locator('article').filter(has=page.get_by_role('heading',name='Synthetic new event',exact=True)).get_by_role('button',name='Archive',exact=True).click();expect(page.get_by_role('button',name='Restore',exact=True)).to_be_visible()
     page.goto(URL+'temple-inbox');expect(page.get_by_text('Your Thal reminder')).to_be_visible();page.get_by_role('button',name='Notification preferences').click();page.get_by_label('Daily Darshan update').check();page.get_by_role('button',name='Save',exact=True).click();expect(page.get_by_text('Saved successfully.')).to_be_visible();assert 'darshan' in prefs['categories']
     page.locator('section').get_by_role('button',name='Notifications',exact=True).click();page.get_by_label('Private passphrase',exact=True).fill('test-only-passphrase');page.get_by_label('Confirm passphrase').fill('test-only-passphrase');page.get_by_role('button',name='Save offline',exact=True).click();expect(page.get_by_text('Encrypted copy saved.')).to_be_visible()
     saved=page.evaluate("localStorage.getItem('ssm.verified.inbox.v1')");assert saved and 'private-test-marker' not in saved
