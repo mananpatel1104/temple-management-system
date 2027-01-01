@@ -25,6 +25,8 @@
     "purpose": "The official app of Heranj Swaminarayan Mandir. Explore daily Darshan, festival memories, calendar, Sabha and devotional library. Public sections are available without signing in."
   },
   "intro": {
+    "enableAnimation": "Enable intro animation",
+    "animationDevice": "Follow device",
     "hearGreeting": "Hear greeting",
     "greetingUnavailable": "Greeting unavailable. Try again later.",
     "label": "App introduction",

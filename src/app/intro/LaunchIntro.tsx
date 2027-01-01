@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '@app/providers/LanguageProvider';
-import { DEVELOPER_NAME, INTRO_CREDIT_LABEL, INTRO_DURATION_MS, INTRO_SESSION_KEY, shouldShowIntro, shouldRestartIntroForPlayback } from './introModel';
+import { DEVELOPER_NAME, INTRO_CREDIT_LABEL, INTRO_DURATION_MS, INTRO_SESSION_KEY, shouldShowIntro, shouldRestartIntroForPlayback, readIntroMotionPreference, saveIntroMotionPreference, shouldAnimateIntro } from './introModel';
 import { useGreetingSource } from './greetingSource';
 import './launchIntro.css';
 
 const splash = import.meta.env.BASE_URL + 'splash/';
 const portrait = splash + 'ghanshyam-maharaj.webp';
-const motion = splash + 'ghanshyam-motion.webp';
-const expression = splash + 'ghanshyam-expression.webp';
+const animatedPortrait = splash + 'ghanshyam-animated.webp';
 
 function introSeen() {
   try { return sessionStorage.getItem(INTRO_SESSION_KEY) === '1'; }
@@ -17,8 +16,8 @@ function introSeen() {
 
 /**
  * A once-per-tab launch presentation, never an authentication gate.
- * The approved portrait remains at native detail; only masked transparent
- * expressions/lotus keyframes are animated. Audio is a separate local asset.
+ * A single transparent animated WebP contains the approved movement, without
+ * device-dependent compositing. The original HD still is the fallback.
  */
 export function LaunchIntro({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -31,8 +30,10 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
   const [soundOn, setSoundOn] = useState(false);
   const [replay, setReplay] = useState(false);
   const [portraitLoaded, setPortraitLoaded] = useState(false);
-  const [motionLoaded, setMotionLoaded] = useState(false);
-  const [expressionLoaded, setExpressionLoaded] = useState(false);
+  const [motionPreference, setMotionPreference] = useState(readIntroMotionPreference);
+  const [animationFailed, setAnimationFailed] = useState(false);
+  const animate = shouldAnimateIntro(motionPreference, reducedMotion);
+  const useAnimatedPortrait = animate && !animationFailed;
   const audioRef = useRef<HTMLAudioElement>(null);
   const soundRequested = useRef(false);
   const playbackStarted = useRef(false);
@@ -76,6 +77,25 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
     }
   }
 
+  function toggleAnimation() {
+    // Keep the device-specific override reversible on the splash itself.
+    const preference = animate ? 'device' : 'animate';
+    setMotionPreference(preference);
+    saveIntroMotionPreference(preference);
+    setPortraitLoaded(false);
+    setReplay(true);
+  }
+
+  function onPortraitLoaded() {
+    setPortraitLoaded(true);
+    // If the animation reaches a slow device after the first part of launch,
+    // give it one full pass instead of showing only its opening frame.
+    if (useAnimatedPortrait && !replay &&
+        shouldRestartIntroForPlayback(performance.now() - startedAt.current, false)) {
+      setReplay(true);
+    }
+  }
+
   if (!visible) return <>{children}</>;
 
   return (
@@ -86,26 +106,19 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
         <div className="launch-intro__art">
           <div className="launch-intro__aureole" aria-hidden="true" />
           <div className="launch-intro__arc" aria-hidden="true" />
-          <div className={`launch-intro__scene${portraitLoaded && !reducedMotion ? ' launch-intro__scene--portrait-ready' : ''}${motionLoaded && !reducedMotion ? ' launch-intro__scene--motion-ready' : ''}`}>
+          <div className={`launch-intro__scene${portraitLoaded && animate ? ' launch-intro__scene--portrait-ready' : ''}`}>
             <img
               className="launch-intro__portrait"
-              src={portrait}
+              key={useAnimatedPortrait ? 'animated' : 'still'}
+              src={useAnimatedPortrait ? animatedPortrait : portrait}
               alt={t('intro.portrait')}
               width="1122"
               height="1402"
               decoding="async"
               fetchPriority="high"
-              onLoad={() => setPortraitLoaded(true)}
+              onLoad={onPortraitLoaded}
+              onError={() => { if (useAnimatedPortrait) setAnimationFailed(true); }}
             />
-            {!reducedMotion && <>
-              <img src={portrait} alt="" aria-hidden="true" className="launch-intro__lotus-base" />
-              <img src={motion} alt="" aria-hidden="true" fetchPriority="high" className={`launch-intro__motion launch-intro__lotus${motionLoaded ? ' launch-intro__motion--ready' : ''}`}
-                onLoad={() => setMotionLoaded(true)} />
-              <img src={motion} alt="" aria-hidden="true" className={`launch-intro__motion launch-intro__mouth-rest${motionLoaded ? ' launch-intro__motion--ready' : ''}`} />
-              <img src={expression} alt="" aria-hidden="true" fetchPriority="high" className={`launch-intro__motion launch-intro__mouth-round${expressionLoaded ? ' launch-intro__motion--ready' : ''}`}
-                onLoad={() => setExpressionLoaded(true)} />
-              <img src={expression} alt="" aria-hidden="true" className={`launch-intro__motion launch-intro__blink${expressionLoaded ? ' launch-intro__motion--ready' : ''}`} />
-            </>}
           </div>
           <div className="launch-intro__light" aria-hidden="true" />
           <div className="launch-intro__particles" aria-hidden="true">
@@ -116,6 +129,9 @@ export function LaunchIntro({ children }: { children: ReactNode }) {
           <span className="launch-intro__flourish" aria-hidden="true"><i /></span>
           <p className="launch-intro__credit-label">{INTRO_CREDIT_LABEL}</p>
           <p className="launch-intro__name">{DEVELOPER_NAME}</p>
+          {(!animate || (reducedMotion && motionPreference === 'animate')) && <button type="button" className="launch-intro__enable-motion" onClick={toggleAnimation}>
+            {t(animate ? 'intro.animationDevice' : 'intro.enableAnimation')}
+          </button>}
         </div>
       </div>
       <audio ref={audioRef} src={audioUrl} preload="auto" onPlaying={onGreetingPlaying}

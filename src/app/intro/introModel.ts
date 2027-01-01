@@ -12,3 +12,25 @@ export function shouldShowIntro(pathname: string, search: string, hash: string, 
 export function shouldRestartIntroForPlayback(elapsedMs: number, userRequested: boolean) {
   return userRequested || elapsedMs > 300;
 }
+
+export const INTRO_MOTION_KEY = 'ssm.intro.motion.v1';
+export const introMotionPreferences = ['device', 'animate', 'still'] as const;
+export type IntroMotionPreference = typeof introMotionPreferences[number];
+
+export function parseIntroMotionPreference(value: unknown): IntroMotionPreference {
+  return value === 'animate' || value === 'still' ? value : 'device';
+}
+
+export function shouldAnimateIntro(preference: IntroMotionPreference, reducedMotion: boolean) {
+  return preference === 'animate' || (preference === 'device' && !reducedMotion);
+}
+
+export function readIntroMotionPreference(): IntroMotionPreference {
+  try { return parseIntroMotionPreference(localStorage.getItem(INTRO_MOTION_KEY)); }
+  catch { return 'device'; }
+}
+
+export function saveIntroMotionPreference(preference: IntroMotionPreference) {
+  try { localStorage.setItem(INTRO_MOTION_KEY, preference); }
+  catch { /* local preference can still be used for this session */ }
+}

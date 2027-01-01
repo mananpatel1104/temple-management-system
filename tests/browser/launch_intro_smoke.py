@@ -16,11 +16,10 @@ with sync_playwright() as p:
     expect(intro).to_be_visible()
     expect(intro.get_by_text("Manan Patel", exact=True)).to_be_visible()
     expect(intro.get_by_text("Created by", exact=True)).to_be_visible()
-    expect(intro.locator(".launch-intro__portrait")).to_have_attribute("src", re.compile(r"/splash/ghanshyam-maharaj\.webp$"))
+    expect(intro.locator(".launch-intro__portrait")).to_have_attribute("src", re.compile(r"/splash/ghanshyam-animated\.webp$"))
     expect(intro.locator(".launch-intro__portrait")).to_be_visible()
-    page.wait_for_function("document.querySelector('.launch-intro__portrait')?.naturalWidth === 1122")
-    page.wait_for_function("""[...document.querySelectorAll('.launch-intro__motion')].every(i=>i.complete && i.naturalWidth===1122)""")
-    assert intro.locator(".launch-intro__portrait").evaluate("(i)=>i.naturalHeight") == 1402
+    page.wait_for_function("document.querySelector('.launch-intro__portrait')?.naturalWidth === 720")
+    assert intro.locator(".launch-intro__portrait").evaluate("(i)=>i.naturalHeight") == 900
     assert intro.locator(".launch-intro__scene").evaluate("(e)=>getComputedStyle(e).maskImage") == "none"
     expect(intro.locator("video")).to_have_count(0)
     page.wait_for_function("document.querySelector('.launch-intro audio')?.duration > 2")
@@ -40,7 +39,8 @@ with sync_playwright() as p:
     expect(page).to_have_url(URL+"home")
     page.get_by_role("link", name="More", exact=True).last.click()
     expect(page.get_by_text("Manan Patel", exact=True)).to_be_visible()
-    expect(page.locator("#about-app-title + p + p + div audio")).to_have_attribute("src", re.compile(r"/splash/ghanshyam-greeting\.mp3$"))
+    expect(page.locator("section[aria-labelledby=about-app-title] audio")).to_have_count(0)
+    expect(page.locator("section[aria-labelledby=about-app-title] button")).to_have_count(0)
     page.get_by_role("button", name="Back", exact=True).click()
     expect(page).to_have_url(URL+"home")
     expect(intro).to_have_count(0)
@@ -51,9 +51,19 @@ with sync_playwright() as p:
     page.goto(URL)
     expect(page.locator(".launch-intro")).to_be_visible()
     assert page.locator(".launch-intro__scene").evaluate("(e)=>getComputedStyle(e).animationName") == "none"
-    expect(page.locator(".launch-intro__motion")).to_have_count(0)
+    expect(page.locator(".launch-intro__portrait")).to_have_attribute("src", re.compile(r"/splash/ghanshyam-maharaj\.webp$"))
     expect(page.locator(".launch-intro audio")).to_have_count(1)
     page.wait_for_function("document.querySelector('.launch-intro audio')?.currentTime > 0.1")
+    page.locator(".launch-intro__enable-motion").click()
+    expect(page.locator(".launch-intro__portrait")).to_have_attribute("src", re.compile(r"/splash/ghanshyam-animated\.webp$"))
+    assert page.evaluate("localStorage.getItem('ssm.intro.motion.v1')") == "animate"
+    page.wait_for_function("document.querySelector('.launch-intro__portrait')?.naturalWidth === 720")
+    # OS-reduced motion still disables CSS animation; the explicitly requested
+    # WebP must itself change between rendered frames.
+    first = page.locator(".launch-intro__portrait").screenshot()
+    page.wait_for_timeout(480)
+    second = page.locator(".launch-intro__portrait").screenshot()
+    assert first != second
     page.locator(".launch-intro__skip").click()
     expect(page.locator(".launch-intro")).to_have_count(0)
     expect(page.get_by_role("radio", name="English", exact=True)).to_be_visible()
@@ -72,7 +82,7 @@ with sync_playwright() as p:
     page = ctx.new_page()
     page.goto(URL)
     expect(page.locator(".launch-intro")).to_be_visible()
-    page.wait_for_function("document.querySelector('.launch-intro__portrait')?.naturalWidth === 1122")
+    page.wait_for_function("document.querySelector('.launch-intro__portrait')?.naturalWidth === 720")
     expect(page.locator(".launch-intro__sound")).to_be_visible()
     assert page.locator(".launch-intro audio").evaluate("(a)=>a.paused")
     page.locator(".launch-intro__sound").click()
@@ -112,4 +122,4 @@ with sync_playwright() as p:
     page.goto(URL+"register?recovery=1")
     expect(page.locator(".launch-intro")).to_have_count(0)
     browser.close()
-print("Launch intro smoke passed: HD alpha portrait and motion keyframes, local audio, blocked-autoplay replay, auto-dismiss, skip, reduced motion with independent audio, slow and unavailable media, no replay on navigation/reload, permanent credits, and recovery deep link.")
+print("Launch intro smoke passed: transparent animated WebP and still fallback, local audio, blocked-autoplay replay, auto-dismiss, skip, reduced motion with independent audio, slow and unavailable media, no replay on navigation/reload, permanent credits, and recovery deep link.")

@@ -134,6 +134,8 @@ export type TranslationKey =
   | 'intro.portrait'
   | 'intro.hearGreeting'
   | 'intro.greetingUnavailable'
+  | 'intro.enableAnimation'
+  | 'intro.animationDevice'
   | 'intro.developed'
   | 'intro.skip'
   | 'intro.about'

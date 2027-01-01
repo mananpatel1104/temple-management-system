@@ -42,7 +42,8 @@
 
     <!-- Match the installed startup background until React mounts; no second branded screen. -->
     <style>#root:empty { position: fixed; inset: 0; background: #050810; }</style>
-    <link rel="preload" as="image" href="/splash/ghanshyam-maharaj.webp" />
+    <link rel="preload" as="image" href="/splash/ghanshyam-animated.webp" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="/splash/ghanshyam-maharaj.webp" media="(prefers-reduced-motion: reduce)" />
 
     <!-- Fonts (self-hosted, per ₹0-budget BUDGET-002; declared in globals.css) -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
