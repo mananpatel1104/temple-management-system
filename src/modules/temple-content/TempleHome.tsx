@@ -3,14 +3,12 @@ import {Link} from 'react-router-dom';
 import {useLanguage} from '@app/providers/LanguageProvider';
 import {useOffline} from '@app/providers/OfflineProvider';
 import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
-import {FinanceShortcut} from '@modules/money-manager/components/FinanceShortcut';
-import {ThalShortcut} from '@modules/daily-thal/components/ThalShortcut';
 import {UiIcon,type IconName} from '@app/layout/UiIcon';
 import type {TranslationKey} from '@i18n/i18n.config';
-import {functionsClient} from '@shared/lib/functionsClient';
+import {useServiceTiles} from './useServiceTiles';
+import {nirnayDay,upcomingObservance,tithiLabel} from '@modules/nirnay/nirnayModel';
 import {contentApi} from './contentService';
 import {indiaToday,type Kind,type ContentRecord} from './contentModel';
-import {ContentAdminLink} from './ContentPublic';
 
 function useHomeRecord(kind:Kind){
  const {isOffline}=useOffline();const [record,setRecord]=useState<ContentRecord|null>(null);const [loading,setLoading]=useState(true);
@@ -22,10 +20,13 @@ const tiles:Tile[]=[
  {path:'/gallery',icon:'gallery',label:'nav.gallery'},{path:'/sabha',icon:'sabha',label:'content.sabha'},
  {path:'/library/granths',icon:'library',label:'content.cat_granths'},{path:'/library/kirtans',icon:'music',label:'content.cat_kirtans'},
  {path:'/library/aarti/aarti-jay-sadguru-swami',icon:'lamp',label:'content.cat_aarti'},{path:'/calendar?tab=festival',icon:'calendar',label:'content.festival'},
- {path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/more',icon:'more',label:'nav.more'},
+ {path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/calendar?tab=choghadiya',icon:'clock',label:'nirnay.choghadiya'},
 ];
 export function TileLinks({items}:{items:Tile[]}){
  const {t}=useLanguage();return <div className="grid grid-cols-4 gap-2 sm:gap-3">{items.map(item=><Link key={item.path} to={item.path} className="ssm-tile"><span className="ssm-tile-icon"><UiIcon name={item.icon}/></span><span className="min-w-0 break-words text-xs sm:text-sm leading-snug">{t(item.label)}</span></Link>)}</div>;
+}
+function ServiceCards({items}:{items:Tile[]}){
+ const {t}=useLanguage();return <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{items.map(item=><Link key={item.path} to={item.path} className="ssm-card flex min-h-[92px] flex-col justify-between gap-2 hover:!border-saffron/60"><span className="ssm-tile-icon"><UiIcon name={item.icon}/></span><span className="flex justify-between items-center gap-1 font-semibold text-sm leading-snug break-words">{t(item.label)}<UiIcon name="chevron" size={16} className="shrink-0 text-saffron"/></span></Link>)}</div>;
 }
 function DarshanHero(){
  const {t}=useLanguage();const {record,loading}=useHomeRecord('darshan');const [url,setUrl]=useState<string|null>(null);const live=useHomeRecord('live_darshan');
@@ -40,32 +41,28 @@ function DarshanHero(){
  </article>;
 }
 function CalendarSummary(){
- const {t}=useLanguage();const p=useHomeRecord('panchang'),f=useHomeRecord('festival');
+ const {t}=useLanguage();const today=indiaToday();const p=nirnayDay(today),f=upcomingObservance(today);
  return <div className="ssm-card !p-3 divide-y divide-black/10 dark:divide-white/10">
-  <Link to="/calendar" className="flex items-center gap-3 pb-2"><span className="ssm-tile-icon shrink-0"><UiIcon name="calendar"/></span><div className="min-w-0 flex-1"><h2 className="font-bold">{t('ui.calendarToday')}</h2><p className="text-sm text-text-secondary break-words">{p.record?[p.record.details.tithi,p.record.details.paksha,p.record.details.maas].filter(Boolean).join(' · ')||p.record.title:t(p.loading?'common.loading':'content.empty')}</p></div><UiIcon name="chevron" size={18}/></Link>
-  <Link to="/calendar?tab=festival" className="flex items-center gap-3 pt-2"><span className="ssm-tile-icon shrink-0"><UiIcon name="lamp"/></span><div className="min-w-0 flex-1"><h2 className="font-bold">{t('ui.nextFestival')}</h2><p className="text-sm text-text-secondary break-words">{f.record?f.record.title+' · '+(f.record.content_date??''):t(f.loading?'common.loading':'content.empty')}</p></div><UiIcon name="chevron" size={18}/></Link>
+  <Link to="/calendar" className="flex items-center gap-3 pb-2"><span className="ssm-tile-icon shrink-0"><UiIcon name="calendar"/></span><div className="min-w-0 flex-1"><h2 className="font-bold">{t('nirnay.today')}</h2><p className="text-sm text-text-secondary break-words">{p?[p.maas,p.paksha,tithiLabel(p.tithi)].join(' '):t('nirnay.unavailable')}</p></div><UiIcon name="chevron" size={18}/></Link>
+  <Link to="/calendar?tab=festival" className="flex items-center gap-3 pt-2"><span className="ssm-tile-icon shrink-0"><UiIcon name="lamp"/></span><div className="min-w-0 flex-1"><h2 className="font-bold">{t('ui.nextFestival')}</h2><p className="text-sm text-text-secondary break-words">{f?.festival?f.festival.title+' · '+f.date:t('nirnay.noObservances')}</p></div><UiIcon name="chevron" size={18}/></Link>
  </div>;
 }
 function AnnouncementSummary(){
  const {t}=useLanguage();const {record,loading}=useHomeRecord('announcement');
  return <Link to="/announcements" className="ssm-card flex items-center gap-3 !p-3"><span className="ssm-tile-icon shrink-0"><UiIcon name="announcements"/></span><div className="flex-1 min-w-0"><h2 className="font-bold">{t('content.announcements')}</h2><p className="text-sm text-text-secondary line-clamp-1 break-words">{record?.title??t(loading?'common.loading':'ui.noUpdates')}</p></div><UiIcon name="chevron" size={18}/></Link>;
 }
-function OwnerAdminShortcut(){
- const {t}=useLanguage();const {session}=useVerifiedSession();const {isOffline}=useOffline();const token=session?.access_token;
- const [allowed,setAllowed]=useState<string|null>(null);
- useEffect(()=>{let live=true;setAllowed(null);if(token&&!isOffline)functionsClient.post<{accessGranted:boolean}>('owner-access',{action:'check'},token).then(r=>{if(live&&r.accessGranted===true)setAllowed(token);},()=>null);return()=>{live=false;};},[token,isOffline]);
- return token&&allowed===token&&!isOffline?<Link className="ssm-action" to="/administrator"><UiIcon name="user"/>{t('admin.open')}</Link>:null;
-}
 export function TempleLinks(){
- const {t}=useLanguage();const {session}=useVerifiedSession();
- return <div className="space-y-3"><h2 className="ssm-section-title">{t('ui.templeServices')}</h2>
- <TileLinks items={[{path:'/gallery',icon:'gallery',label:'nav.gallery'},{path:'/sabha',icon:'sabha',label:'content.sabha'},{path:'/calendar',icon:'calendar',label:'ui.calendarNav'},{path:'/library',icon:'library',label:'nav.library'},{path:'/darshan',icon:'darshan',label:'ui.dailyDarshanNav'},{path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/temple-info',icon:'info',label:'content.info'},...(session?[{path:'/temple-inbox',icon:'bell' as const,label:'content.inbox' as const}]:[{path:'/register',icon:'user' as const,label:'ui.profile' as const}])]} />
- <div className="flex flex-wrap gap-2"><ThalShortcut compact/><FinanceShortcut/><ContentAdminLink/><OwnerAdminShortcut/></div>
+ const {t}=useLanguage();const {session}=useVerifiedSession();const services=useServiceTiles();
+ return <div className="space-y-3">
+ {services.length>0&&<section className="space-y-2"><h2 className="ssm-section-title">{t('services.title')}</h2><ServiceCards items={services}/></section>}
+<h2 className="ssm-section-title">{t('ui.templeServices')}</h2>
+ <TileLinks items={[{path:'/gallery',icon:'gallery',label:'nav.gallery'},{path:'/sabha',icon:'sabha',label:'content.sabha'},{path:'/calendar',icon:'calendar',label:'ui.calendarNav'},{path:'/library',icon:'library',label:'nav.library'},{path:'/darshan',icon:'darshan',label:'ui.dailyDarshanNav'},{path:'/announcements',icon:'announcements',label:'content.announcements'},{path:'/temple-info',icon:'info',label:'content.info'},{path:'/calendar?tab=choghadiya',icon:'clock',label:'nirnay.choghadiya'},...(session?[{path:'/temple-inbox',icon:'bell' as const,label:'content.inbox' as const}]:[{path:'/register',icon:'user' as const,label:'ui.profile' as const}])]} />
+
  </div>;
 }
 export function TempleHome(){
- const {t}=useLanguage();return <div className="space-y-3 sm:space-y-4">
+ const {t}=useLanguage();const services=useServiceTiles();const primaryServices=services.some(s=>s.path==='/administrator')?services.filter(s=>!s.path.startsWith('/content-admin')):services;return <div className="space-y-3 sm:space-y-4">
   <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"><DarshanHero/><div className="space-y-3"><CalendarSummary/><AnnouncementSummary/></div></div>
-  <section><div className="flex justify-between items-center gap-2 mb-2"><h2 className="ssm-section-title">{t('ui.explore')}</h2><Link className="ssm-action" to="/more">{t('ui.viewAll')}<UiIcon name="chevron" size={16}/></Link></div><TileLinks items={tiles}/></section>
+  <section><div className="flex justify-between items-center gap-2 mb-2"><h2 className="ssm-section-title">{t('ui.explore')}</h2><Link className="ssm-action" to="/more">{t('ui.viewAll')}<UiIcon name="chevron" size={16}/></Link></div>{services.length>0&&<div className="mb-3"><h3 className="text-sm font-semibold text-text-secondary mb-2">{t('services.title')}</h3><ServiceCards items={primaryServices}/></div>}<TileLinks items={tiles}/></section>
  </div>;
 }

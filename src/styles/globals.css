@@ -69,3 +69,28 @@
  .ssm-action:hover { background:rgb(var(--color-saffron)/.24); }
  .ssm-primary { @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2.5 text-sm font-bold; background:rgb(var(--color-saffron)); color:#2b2118; }
 }
+
+/* Information-rich Nirnay: keep the complete week visible even on phones.
+   Long source titles wrap/clamp in cells; the selected date shows full words. */
+.nirnay-day {
+ display:flex; flex-direction:column; align-items:center; gap:2px;
+ min-width:0; min-height:108px; padding:5px 2px; border-radius:9px;
+ border:1px solid rgb(var(--color-text-primary)/.11);
+ background:rgb(var(--color-cream)); text-align:center; overflow:hidden;
+}
+.nirnay-day-observance {background:rgb(var(--color-saffron)/.065);}
+.nirnay-day-today {border-color:rgb(var(--color-saffron)/.65);}
+.nirnay-day-selected {border:2px solid rgb(var(--color-saffron));background:rgb(var(--color-saffron)/.18);padding:4px 1px;}
+.nirnay-day:focus-visible {outline:2px solid rgb(var(--color-saffron));outline-offset:1px;}
+.nirnay-tithi {font-size:10px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+.nirnay-marker {display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0;}
+.nirnay-marker-symbol {font-size:17px;line-height:1.2;}
+.nirnay-label {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:normal;max-width:100%;font-size:10px;line-height:1.25;font-weight:600;}
+.nirnay-local {display:block;width:100%;border-radius:4px;padding:1px;background:rgb(20 184 166 / .12);font-size:10px;line-height:1.15;}
+.nirnay-local .nirnay-label {-webkit-line-clamp:2;}
+@media (min-width:640px) {
+ .nirnay-day {min-height:112px;padding:7px 4px;}
+ .nirnay-day-selected {padding:6px 3px;}
+ .nirnay-tithi,.nirnay-label,.nirnay-local {font-size:12px;}
+ .nirnay-marker-symbol {font-size:23px;}
+}

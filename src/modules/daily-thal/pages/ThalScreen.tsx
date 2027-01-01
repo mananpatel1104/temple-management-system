@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState,type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link,useSearchParams } from 'react-router-dom';
+import { UiIcon,type IconName } from '@app/layout/UiIcon';
 import { useLanguage } from '@app/providers/LanguageProvider';
 import { useOffline } from '@app/providers/OfflineProvider';
 import { ApiError } from '@shared/lib/functionsClient';
@@ -125,7 +126,9 @@ function HistoryView({token,families}:{token:string;families:ThalData['families'
 
 function ThalWorkspace({token}:{token:string}) {
   const {t}=useLanguage();
-  const [tab,setTab]=useState<Tab>('schedule');
+  const [params,setParams]=useSearchParams();
+  const tab=params.get('section');
+  const setTab=(v:Tab)=>setParams({section:v});
   const [month,setMonth]=useState('');
   const [retry,setRetry]=useState(0);
   const [result,setResult]=useState<{key:string;data?:ThalData;denied?:boolean}|null>(null);
@@ -155,14 +158,15 @@ function ThalWorkspace({token}:{token:string}) {
   if(!current)return <p role="status">{t('common.loading')}</p>;
   if(!current.data)return <div className={thalPanel}><p role="alert">{t(current.denied?'thalModule.denied':'thalModule.loadError')}</p><button className={thalButton+' mt-3'} onClick={()=>setRetry(n=>n+1)}>{t('common.retry')}</button></div>;
   const data=current.data;
-  const tabs:{key:Tab;label:TranslationKey}[]=[{key:'schedule',label:'thalModule.schedule'},...(data.can_manage?[
-    {key:'families' as const,label:'thalModule.families' as const},{key:'roster' as const,label:'thalModule.roster' as const},{key:'history' as const,label:'thalModule.history' as const}]:[])];
-  const active=data.can_manage?tab:'schedule';
+  const tabs:{key:Tab;label:TranslationKey;icon:IconName}[]=[{key:'schedule',label:'thalModule.schedule',icon:'calendar'},...(data.can_manage?[
+    {key:'families' as const,label:'thalModule.families' as const,icon:'sabha' as const},{key:'roster' as const,label:'thalModule.roster' as const,icon:'thal' as const},{key:'history' as const,label:'thalModule.history' as const,icon:'library' as const}]:[])];
+  const active=tabs.find(item=>item.key===tab)?.key??null;
   return <>
-    <div className="flex flex-wrap gap-2">{tabs.map(item=><button key={item.key} className={thalButton+(active===item.key?' border-saffron bg-saffron/10':'')} aria-pressed={active===item.key} disabled={busy} onClick={()=>{setTab(item.key);setNotice('');}}>{t(item.label)}</button>)}
-      <button className={thalButton+' ml-auto'} disabled={busy} onClick={()=>setRetry(n=>n+1)}>{t('admin.refresh')}</button></div>
+    {data.can_manage&&!active&&<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{tabs.map(item=><button key={item.key} className="ssm-card min-h-[105px] flex flex-col gap-2 items-start justify-between text-left font-semibold" disabled={busy} onClick={()=>{setTab(item.key);setNotice('');}}><span className="ssm-tile-icon"><UiIcon name={item.icon}/></span><span className="flex w-full items-center justify-between gap-2">{t(item.label)}<UiIcon name="chevron" size={18} className="text-saffron shrink-0"/></span></button>)}</div>}
+    <div className="flex justify-between items-center gap-2"><h2 className="font-bold">{t(tabs.find(item=>item.key===active)?.label??(data.can_manage?'ui.chooseModule':'thalModule.schedule'))}</h2><button className={thalButton} disabled={busy} onClick={()=>setRetry(n=>n+1)}>{t('admin.refresh')}</button></div>
     {notice&&<p role={failed?'alert':'status'} className={thalPanel+(failed?' text-danger':'')}>{notice}</p>}
-    {active==='schedule'&&<CalendarSchedule data={data} month={month} setMonth={setMonth} write={write} busy={busy}/>}
+    {(!data.can_manage||active==='schedule')&&<CalendarSchedule data={data} month={month} setMonth={setMonth} write={write} busy={busy}/>}
+    {data.can_manage&&!active&&<section className="ssm-card space-y-3"><h2 className="font-bold">{t('ui.todayThal')}</h2><div className="grid gap-2 sm:grid-cols-2">{thalMeals.map(meal=><MealDetails key={meal} day={data.current} meal={meal} compact/>)}</div><button className="ssm-primary" onClick={()=>setTab('schedule')}>{t('ui.showSchedule')}<UiIcon name="chevron" size={16}/></button></section>}
     {active==='families'&&<ThalFamilies data={data} write={write} busy={busy}/>}
     {active==='roster'&&<ThalRoster data={data} write={write} busy={busy}/>}
     {active==='history'&&<HistoryView token={token} families={data.families}/>}

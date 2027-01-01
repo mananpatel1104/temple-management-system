@@ -5,10 +5,25 @@ export function parentPage(path:string,search=''):string{
   params.delete('view');params.delete('photo');
   const rest=params.toString();return path+(rest?'?'+rest:'');
  }
+ if(path==='/calendar'&&params.get('tab')==='choghadiya_reference'){
+  const back=new URLSearchParams({tab:'choghadiya'});
+  for(const key of ['solarDate','fromDate']){const value=params.get(key);if(value&&/^\d{4}-\d{2}-\d{2}$/.test(value))back.set(key,value);}
+  return '/calendar?'+back.toString();
+ }
+ if(path==='/calendar'&&params.get('tab')==='choghadiya'){
+  const date=params.get('fromDate');
+  return date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?'/calendar?month='+date.slice(0,7)+'&date='+date:'/calendar';
+ }
  if(params.has('date')){params.delete('date');params.delete('offset');const rest=params.toString();return path+(rest?'?'+rest:'');}
+ if(path==='/content-admin'&&params.get('kind')==='event'){
+  const date=params.get('calendarDate');
+  if(date&&/^20\d{2}-\d{2}-\d{2}$/.test(date))return '/calendar?month='+date.slice(0,7)+'&date='+date;
+ }
  if(path==='/content-admin'&&params.has('kind'))return '/content-admin';
+ if(path==='/calendar'&&params.get('tab')==='local_panchang')return '/calendar?tab=calendar_doc';
+ if(path==='/calendar'&&params.get('tab')==='local_festival')return '/calendar?tab=festival';
  if(params.has('tab')){return path;}
- if(path==='/money'&&params.has('section'))return '/money';
+ if(['/money','/thal'].includes(path)&&params.has('section'))return path;
  if(path==='/devotional-library')return '/library';
  if(path==='/library'&&(params.has('search')||params.has('saved')||params.has('category')))return '/library';
  if(path.startsWith('/memories/'))return '/gallery';
