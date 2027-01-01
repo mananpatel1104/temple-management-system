@@ -12,6 +12,7 @@ function date(v: unknown): v is string {
 }
 const phone = (v: unknown): v is string => typeof v === 'string' && v.length <= 32 && /^\+?[0-9]{8,15}$/.test(v.replace(/[ ()-]/g,''));
 const offering = (v: unknown) => typeof v === 'string' && ['morning','evening','both'].includes(v);
+const optionalDisplay=(v:unknown)=>v===undefined||v===null||typeof v==='string'&&v.length<=80;
 const optionalPhone = (v: unknown) => v === null || v === '' || v === undefined || phone(v);
 
 Deno.serve(async request => {
@@ -43,8 +44,9 @@ Deno.serve(async request => {
         break;
       case 'family_save':
         if((b.familyId!==null&&!uuid(b.familyId))||!text(b.familyName,100)||!text(b.contactName,100)||
-          !phone(b.mobile)||!optionalPhone(b.alternateMobile)||typeof b.active!=='boolean')return jsonError('Invalid family details.');
+          !optionalDisplay(b.displayName)||!phone(b.mobile)||!optionalPhone(b.alternateMobile)||typeof b.active!=='boolean')return jsonError('Invalid family details.');
         Object.assign(input,{familyId:b.familyId,familyName:b.familyName,contactName:b.contactName,mobile:b.mobile,alternateMobile:b.alternateMobile??null,active:b.active});
+        if(b.displayName!==undefined)input.displayName=b.displayName;
         break;
       case 'assignment':
         if(typeof b.day!=='number'||!Number.isInteger(b.day)||b.day<1||b.day>31||(b.familyId!==null&&!uuid(b.familyId)))return jsonError('Invalid assignment.');
@@ -54,8 +56,8 @@ Deno.serve(async request => {
         if(!uuid(b.familyId)||!text(b.memberId,100))return jsonError('Invalid family link.');
         Object.assign(input,{familyId:b.familyId,memberId:b.memberId});break;
       case 'replacement':case 'record_yesterday':
-        if(!date(b.date)||!offering(b.offering)||!text(b.name,100)||!optionalPhone(b.mobile))return jsonError('Invalid replacement.');
-        Object.assign(input,{date:b.date,offering:b.offering,name:b.name,mobile:b.mobile??null});break;
+        if(!date(b.date)||!offering(b.offering)||!text(b.name,100)||!optionalDisplay(b.displayName)||!optionalPhone(b.mobile))return jsonError('Invalid replacement.');
+        Object.assign(input,{date:b.date,offering:b.offering,name:b.name,mobile:b.mobile??null});if(b.displayName!==undefined)input.displayName=b.displayName;break;
       case 'clear_replacement':
         if(!date(b.date)||!offering(b.offering))return jsonError('Invalid date or offering.');
         Object.assign(input,{date:b.date,offering:b.offering});break;

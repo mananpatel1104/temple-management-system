@@ -4,6 +4,7 @@ import { optimizeGalleryImage } from '@modules/gallery/utils/imageOptimizer';
 import type { FinanceData,FinanceEntry,FinanceKind,FinanceCategory,FinanceTotals } from '../types/finance.types';
 import { financeCategories,money,asRupees,toPaise } from '../services/financeValues';
 import { financeService } from '../services/financeService';
+import { formatTempleDate } from '@shared/utils/formatDate';
 import { box,btn,primary,field } from './financeStyles';
 type Write=(input:Record<string,unknown>)=>Promise<boolean>;
 export type ReceiptView=(entry:FinanceEntry)=>void;
@@ -106,11 +107,11 @@ export function EntryDetails({entry,compact=false}:{entry:FinanceEntry;compact?:
  const {t,language}=useLanguage();
  return <div className="min-w-0 space-y-1">
   <div className="flex flex-wrap justify-between gap-2"><p className="break-words font-semibold">#{entry.entry_no} · {t(`finance.cat_${entry.category}` as const)} {entry.voided&&<span className="text-danger">· {t('finance.voided')}</span>}</p><p className={'tabular-nums break-words font-bold '+(entry.kind==='expense'?'text-danger':'text-success')}>{entry.kind==='expense'?'−':'+'}{money(entry.amount_paise,language)}</p></div>
-  <p className="text-app-sm text-text-secondary">{entry.entry_date} · {t(`finance.${entry.kind}` as const)} · v{entry.revision}</p>
+  <p className="text-app-sm text-text-secondary">{formatTempleDate(entry.entry_date,language)} · {t(`finance.${entry.kind}` as const)} · v{entry.revision}</p>
   {entry.donor_name&&<p className="break-words text-app-sm">{t('finance.donor')}: {entry.donor_name}</p>}
   {entry.people_present&&<p className="whitespace-pre-wrap break-words text-app-sm">{t('finance.people')}: {entry.people_present}</p>}
   {entry.notes&&<p className="whitespace-pre-wrap break-words text-app-sm">{entry.notes}</p>}
-  {!compact&&<p className="text-app-sm text-text-secondary">{t('finance.recordedBy')}: {entry.updated_by} · {new Date(entry.updated_at).toLocaleString(language,{timeZone:'Asia/Kolkata'})}</p>}
+  {!compact&&<p className="text-app-sm text-text-secondary">{t('finance.recordedBy')}: {entry.updated_by_name??entry.updated_by} · {new Date(entry.updated_at).toLocaleString(language,{timeZone:'Asia/Kolkata'})}</p>}
  </div>;
 }
 export function FinanceLedger({data,busy,write,offset,setOffset,onView,onHistory}:{data:FinanceData;busy:boolean;write:Write;offset:number;setOffset:(n:number)=>void;onView:ReceiptView;onHistory:(id:string)=>void}) {

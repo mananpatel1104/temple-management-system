@@ -5,6 +5,7 @@
  */
 :root[data-theme='dark'] {
   --color-saffron: 255 167 79;
+  --color-saffron-text: 255 184 107;
   --color-golden: 224 194 96;
   --color-cream: 25 22 20;
   --color-surface-light: 36 31 27;

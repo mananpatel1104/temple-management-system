@@ -36,7 +36,7 @@ def mock(route):
             action=body['action']
             def day(d):
                 f=families.get(slots.get(d.day))
-                a={'family_id':f['family_id'],'name':f['family_name'],'contact':f['contact_name'],'mobile':f['mobile'],'alternate_mobile':f['alternate_mobile']} if f else None
+                a={'family_id':f['family_id'],'name':f['family_name'],'display_name':f.get('display_name'),'contact':f['contact_name'],'mobile':f['mobile'],'alternate_mobile':f['alternate_mobile']} if f else None
                 mine=bool(f and d>=TODAY and participant and any(l['family_id']==f['family_id'] for l in links))
                 return {'date':d.isoformat(),'assigned':a if d>=TODAY else None,'planned':a if d<TODAY and d.year==TODAY.year and d.month==TODAY.month else None,
                   'morning_replacement':overrides.get((d.isoformat(),'morning')),'evening_replacement':overrides.get((d.isoformat(),'evening')),
@@ -55,7 +55,7 @@ def mock(route):
                 if action=='family_save':
                     assert owner
                     fid=body.get('familyId') or '00000000-0000-4000-8000-'+str(len(families)+10).zfill(12)
-                    families[fid]={'family_id':fid,'family_name':body['familyName'],'contact_name':body['contactName'],'mobile':body['mobile'],'alternate_mobile':body['alternateMobile'] or None,'active':body['active'],'effective_from':TODAY.isoformat()}
+                    families[fid]={'family_id':fid,'family_name':body['familyName'],'display_name':body.get('displayName'),'contact_name':body['contactName'],'mobile':body['mobile'],'alternate_mobile':body['alternateMobile'] or None,'active':body['active'],'effective_from':TODAY.isoformat()}
                 elif action=='assignment':
                     assert owner and 1<=body['day']<=31
                     slots[body['day']]=body['familyId']
@@ -66,12 +66,12 @@ def mock(route):
                 elif action in ('replacement','record_yesterday'):
                     if not owner:assert day(datetime.date.fromisoformat(body['date']))['my_turn']
                     for meal in (['morning','evening'] if body['offering']=='both' else [body['offering']]):
-                        overrides[(body['date'],meal)]={'name':body['name'],'mobile':body['mobile'] or None,'kind':'recorded' if action=='record_yesterday' else 'replacement'}
+                        overrides[(body['date'],meal)]={'name':body['name'],'display_name':body.get('displayName'),'mobile':body['mobile'] or None,'kind':'recorded' if action=='record_yesterday' else 'replacement'}
                 else:
                     assert owner or day(datetime.date.fromisoformat(body['date']))['my_turn']
                     for meal in (['morning','evening'] if body['offering']=='both' else [body['offering']]):
                         overrides.pop((body['date'],meal),None)
-                history.insert(0,{'change_id':len(history)+1,'actor_member_id':'DEV-OWNER' if owner else 'DEV-FAMILY','action':action,'family_id':body.get('familyId'),'day_of_month':body.get('day'),'thal_date':body.get('date'),'offering':body.get('offering'),'target_member_id':body.get('memberId'),'changed_at':'2026-12-30T08:00:00Z'})
+                history.insert(0,{'change_id':len(history)+1,'actor_member_id':'DEV-OWNER' if owner else 'DEV-FAMILY','actor_name':'Test Owner' if owner else 'Test Devotee','action':action,'family_id':body.get('familyId'),'day_of_month':body.get('day'),'thal_date':body.get('date'),'offering':body.get('offering'),'target_member_id':body.get('memberId'),'changed_at':'2026-12-30T08:00:00Z'})
                 value={'changed':True}
             else:raise AssertionError(body)
         elif fn=='finance':
@@ -98,6 +98,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Add family').click()
     page.get_by_label('Family name',exact=True).fill('Test family')
     page.get_by_label('Contact person',exact=True).fill('Test Contact')
+    page.get_by_label('Familiar name (optional)',exact=False).fill('Known family')
     page.get_by_label('Primary mobile number').fill('0000000000')
     page.get_by_role('button',name='Save',exact=True).click()
     expect(page.get_by_role('heading',name='Test family')).to_be_visible()
@@ -114,41 +115,45 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Back',exact=True).click()
     page.get_by_role('button',name='Schedule',exact=True).click()
     d29=page.locator('[data-date="2026-12-29"]')
-    expect(d29.get_by_text('Test family',exact=True).first).to_be_visible()
+    expect(d29.locator('summary').get_by_text('Known family',exact=True).first).to_be_visible()
     expect(d29.get_by_text('Planned roster only; actual family not recorded.').first).to_be_visible()
     page.get_by_role('button',name='Next month',exact=True).click()
     expect(page.get_by_label('Month',exact=True)).to_have_value('2027-01')
-    expect(page.locator('[data-date="2027-01-29"]').get_by_text('Test family',exact=True).first).to_be_visible()
+    expect(page.locator('[data-date="2027-01-29"] summary').get_by_text('Known family',exact=True).first).to_be_visible()
     page.get_by_role('button',name='Previous month',exact=True).click()
     expect(page.get_by_label('Month',exact=True)).to_have_value('2026-12')
     # Planned family is not automatically used for a tiffin handoff.
     tiffin=page.get_by_role('heading',name='Tiffin handoff').locator('xpath=ancestor::section[1]')
-    expect(tiffin.get_by_text('No recorded family',exact=True)).to_be_visible()
+    expect(tiffin.locator('summary').get_by_text('No recorded family',exact=True).first).to_be_visible()
+    page.locator('[data-quick-date="2026-12-29"] summary').click()
     page.get_by_role('button',name='Record yesterday’s actual family').click()
     page.get_by_label('Which Thal?').select_option('evening')
     page.get_by_label('Replacement person or family').fill('Yesterday test family')
     page.get_by_role('button',name='Save',exact=True).click()
-    expect(tiffin.get_by_text('Yesterday test family',exact=True)).to_be_visible()
-    page.get_by_role('button',name='Set replacement',exact=True).first.click()
+    expect(tiffin.locator('summary').get_by_text('Yesterday test family',exact=True)).to_be_visible()
+    page.locator('[data-quick-date="2026-12-30"] summary').click()
+    page.locator('[data-quick-date="2026-12-30"]').get_by_role('button',name='Set replacement',exact=True).click()
     page.get_by_label('Which Thal?').select_option('morning')
     page.get_by_label('Replacement person or family').fill('Replacement test family')
     page.get_by_role('button',name='Save',exact=True).click()
-    expect(page.get_by_text('Replacement test family',exact=True).first).to_be_visible()
+    expect(page.locator('[data-quick-date="2026-12-30"] summary').get_by_text('Replacement test family',exact=True).first).to_be_visible()
     assert slots[30]==fid and overrides[(TODAY.isoformat(),'morning')]['name']=='Replacement test family'
     assert (TODAY.isoformat(),'evening') not in overrides
-    expect(tiffin.get_by_text('Replacement test family',exact=True)).to_have_count(2)
-    expect(tiffin.get_by_text('Test family',exact=True)).to_have_count(1)
-    expect(page.locator('[data-date="2026-12-31"]').get_by_text('Test family',exact=True)).to_have_count(2)
+    expect(tiffin.locator('summary').get_by_text('Replacement test family',exact=True)).to_have_count(2)
+    expect(tiffin.locator('summary').get_by_text('Known family',exact=True)).to_have_count(1)
+    expect(page.locator('[data-date="2026-12-31"] summary').get_by_text('Known family',exact=True)).to_have_count(2)
     # Both offers then clear only the evening, keeping the morning replacement.
-    page.get_by_role('button',name='Edit replacement',exact=True).first.click()
+    page.locator('[data-quick-date="2026-12-30"] summary').click()
+    page.locator('[data-quick-date="2026-12-30"]').get_by_role('button',name='Edit replacement',exact=True).click()
     page.get_by_label('Which Thal?').select_option('both')
     page.get_by_label('Replacement person or family').fill('Replacement test family')
     page.get_by_role('button',name='Save',exact=True).click()
     assert overrides[(TODAY.isoformat(),'evening')]['name']=='Replacement test family'
-    page.get_by_role('button',name='Edit replacement',exact=True).first.click()
+    page.locator('[data-quick-date="2026-12-30"] summary').click()
+    page.locator('[data-quick-date="2026-12-30"]').get_by_role('button',name='Edit replacement',exact=True).click()
     page.get_by_label('Which Thal?').select_option('evening')
     page.once('dialog',lambda d:d.accept());page.get_by_role('button',name='Remove replacement').click()
-    expect(tiffin.get_by_text('Test family',exact=True)).to_have_count(1)
+    expect(tiffin.locator('summary').get_by_text('Known family',exact=True)).to_have_count(1)
     assert (TODAY.isoformat(),'evening') not in overrides and (TODAY.isoformat(),'morning') in overrides
     # Assert February only has 28 actual dates, while fixed 31st remains configured.
     page.get_by_label('Month',exact=True).fill('2027-02')
@@ -161,23 +166,25 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Back',exact=True).click()
     page.get_by_role('button',name='Thal change history').click()
     expect(page.get_by_text('Replacement recorded',exact=True).first).to_be_visible()
+    expect(page.get_by_text('Test Owner',exact=False).first).to_be_visible()
     # Active linked family can see contacts and replace its date, not manage the roster.
     fc,fp=open_for(FAMILY,{'width':390,'height':844})
     expect(fp.get_by_role('heading',name='Thal management')).to_be_visible()
     expect(fp.get_by_role('button',name='Family directory')).to_have_count(0)
-    expect(fp.get_by_text('Replacement test family',exact=True).first).to_be_visible()
-    expect(fp.get_by_role('link',name='Call 0000000000').first).to_have_attribute('href','tel:0000000000')
-    fp.get_by_role('button',name='Edit replacement',exact=True).first.click()
+    expect(fp.locator('[data-quick-date="2026-12-30"] summary').get_by_text('Replacement test family',exact=True).first).to_be_visible()
+    fp.locator('[data-quick-date="2026-12-30"] summary').click()
+    expect(fp.locator('[data-quick-date="2026-12-30"]').get_by_role('link',name='Call 0000000000').first).to_have_attribute('href','tel:0000000000')
+    fp.locator('[data-quick-date="2026-12-30"]').get_by_role('button',name='Edit replacement',exact=True).click()
     fp.get_by_label('Replacement person or family').fill('Linked family replacement')
     fp.get_by_role('button',name='Save',exact=True).click()
-    expect(fp.get_by_text('Linked family replacement',exact=True).first).to_be_visible()
+    expect(fp.locator('[data-quick-date="2026-12-30"] summary').get_by_text('Linked family replacement',exact=True).first).to_be_visible()
     assert fp.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
     vc,vp=open_for(VOLUNTEER,{'width':390,'height':844})
-    expect(vp.get_by_text('Linked family replacement',exact=True).first).to_be_visible()
+    expect(vp.locator('[data-quick-date="2026-12-30"] summary').get_by_text('Linked family replacement',exact=True).first).to_be_visible()
     expect(vp.get_by_role('button',name='Family directory')).to_have_count(0)
     expect(vp.get_by_role('button',name='Edit replacement',exact=True)).to_have_count(0)
     vp.goto(URL+'home')
-    expect(vp.get_by_role('link',name='Thal management')).to_be_visible()
+    expect(vp.get_by_role('link',name='Full schedule')).to_be_visible()
     ordinary,op=open_for(ORDINARY,{'width':390,'height':844})
     expect(op.get_by_role('alert')).to_contain_text('Thal is private')
     expect(op.get_by_text('Test family',exact=True)).to_have_count(0)

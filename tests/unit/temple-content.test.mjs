@@ -16,11 +16,25 @@ async function handler(file,admin,env={}){
 const req=(h,b,bearer=token,headers={})=>h(new Request('https://example.test',{method:'POST',headers:{...headers,...(bearer?{Authorization:'Bearer '+bearer}:{})},body:JSON.stringify(b)}));
 test('content Edge isolates anonymous public queries and verifies identity for private Sabha and management',async()=>{
  const calls=[],signed=[];let deny=false;
- const admin={auth:{getUser:async t=>({data:{user:t===token?{id,role:'authenticated',email_confirmed_at:'2026-12-30'}:null}})},rpc:async(fn,args)=>{calls.push({fn,args});if(deny)return {error:{code:'42501'}};if(args.p_action==='asset')return {data:{path:'server/path',mime:'image/jpeg',download:false}};if(args.p_action==='create')return {data:{record:{id},...(args.p_input.mime?{uploadPath:'server/path'}:{})}};return {data:{records:[]}};},storage:{from:()=>({createSignedUrl:async(path)=>{signed.push(path);return {data:{signedUrl:'https://example.test/media'}};},createSignedUploadUrl:async path=>{signed.push(path);return {data:{token:'upload'}};}})}};
+ const admin={auth:{getUser:async t=>({data:{user:t===token?{id,role:'authenticated',email_confirmed_at:'2026-12-30'}:null}})},rpc:async(fn,args)=>{calls.push({fn,args});if(deny)return {error:{code:'42501'}};if(['asset','manage_asset'].includes(args.p_action))return {data:{path:'server/path',mime:'image/jpeg',download:false}};if(args.p_action==='create')return {data:{record:{id},...(args.p_input.mime?{uploadPath:'server/path'}:{})}};return {data:{records:[]}};},storage:{from:()=>({createSignedUrl:async(path)=>{signed.push(path);return {data:{signedUrl:'https://example.test/media'}};},createSignedUploadUrl:async path=>{signed.push(path);return {data:{token:'upload'}};}})}};
  const h=await handler('temple-content',admin);
  assert.equal((await req(h,{action:'list',kind:'darshan'},'')).status,200);assert.equal(calls.at(-1).args.p_actor,null);
  assert.equal((await req(h,{action:'list',kind:'yuva'},'')).status,401);
  assert.equal((await req(h,{action:'manage_list',kind:'album'},'')).status,401);
+ assert.equal((await req(h,{action:'manage_asset',kind:'photo',id},'')).status,401);
+ assert.equal((await req(h,{action:'history',kind:'photo',id},'')).status,401);
+ assert.equal((await req(h,{action:'list',kind:'photo',state:'archived'},'')).status,400);
+ assert.equal((await req(h,{action:'manage_list',kind:'photo',state:'anything'})).status,400);
+ assert.equal((await req(h,{action:'manage_list',kind:'photo',state:'archived',actor_name:'forged'})).status,200);
+ assert.equal(calls.at(-1).args.p_input.state,'archived');
+ assert.equal(calls.at(-1).args.p_input.actor_name,undefined);
+ assert.equal((await req(h,{action:'history',kind:'photo',id,offset:50})).status,200);
+ assert.equal(calls.at(-1).args.p_actor,id);
+ assert.equal((await req(h,{action:'history',kind:'photo',id,offset:-1})).status,400);
+ deny=true;
+ assert.equal((await req(h,{action:'manage_asset',kind:'photo',id})).status,403);
+ assert.equal(signed.length,0);
+ deny=false;
  const valid={action:'create',kind:'yuva',id,title:'Private Sabha',date:'2027-01-02',details:{time:'18:30',weekly:true,url:'https://meet.google.com/abc-defg-hij'}};
  assert.equal((await req(h,{...valid,actor:'forged',p_mfa:false})).status,200);
  assert.equal(calls.at(-1).args.p_actor,id);assert.equal(calls.at(-1).args.p_mfa,true);
@@ -33,6 +47,9 @@ test('content Edge isolates anonymous public queries and verifies identity for p
  assert.equal((await req(h,{action:'asset',kind:'photo',id,download:true},'')).status,403);
  assert.equal(signed.length,0);
  assert.equal((await req(h,{action:'asset',kind:'photo',id,path:'forged'},'')).status,200);
+ assert.equal(signed.at(-1),'server/path');
+ assert.equal((await req(h,{action:'manage_asset',kind:'photo',id,path:'forged'})).status,200);
+ assert.equal(calls.at(-1).args.p_actor,id);
  assert.equal(signed.at(-1),'server/path');
  const media={action:'create',kind:'photo',id,title:'Synthetic media',date:'2027-01-02',parentId:sid,details:{download:true},mime:'image/jpeg',bytes:1024};
  assert.equal((await req(h,{...media,bytes:20971521})).status,400);

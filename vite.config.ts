@@ -69,7 +69,12 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: process.env.VITE_APP_ENV !== 'production',
     // The annual public calendar is separately hashed and precached.
-    rollupOptions: { output: { manualChunks(id) { if (id.includes('/src/modules/nirnay/data/')) return 'nirnay-data'; } } },
+    rollupOptions: { output: { manualChunks(id) {
+      const moduleId = id.replace(/\\/g, '/');
+      if (moduleId.includes('/src/modules/nirnay/data/')) return 'nirnay-data';
+      if (moduleId.includes('/node_modules/@supabase/')) return 'supabase-vendor';
+      if (/\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(moduleId)) return 'react-vendor';
+    } } },
     chunkSizeWarningLimit: 900,
   },
 });

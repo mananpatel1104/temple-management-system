@@ -96,7 +96,7 @@ export function AnnouncementsScreen() {
             type="button"
             onClick={() => setShowCreateDialog(true)}
             disabled={isOffline}
-            className="shrink-0 rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-white disabled:opacity-60"
+            className="shrink-0 rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-[#2b2118] disabled:opacity-60"
           >
             {t('announcements.createAnnouncement')}
           </button>
@@ -125,7 +125,7 @@ export function AnnouncementsScreen() {
               type="button"
               onClick={() => setCategoryFilter('all')}
               className={`shrink-0 rounded-full px-3 py-1.5 text-app-sm font-medium ${
-                categoryFilter === 'all' ? 'bg-saffron text-white' : 'border border-black/10 text-text-secondary dark:border-white/10'
+                categoryFilter === 'all' ? 'bg-saffron text-[#2b2118]' : 'border border-black/10 text-text-secondary dark:border-white/10'
               }`}
             >
               {t('announcements.categories.all')}
@@ -136,7 +136,7 @@ export function AnnouncementsScreen() {
                 type="button"
                 onClick={() => setCategoryFilter(c.id)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-app-sm font-medium ${
-                  categoryFilter === c.id ? 'bg-saffron text-white' : 'border border-black/10 text-text-secondary dark:border-white/10'
+                  categoryFilter === c.id ? 'bg-saffron text-[#2b2118]' : 'border border-black/10 text-text-secondary dark:border-white/10'
                 }`}
               >
                 {t(c.labelKey)}

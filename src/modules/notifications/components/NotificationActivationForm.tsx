@@ -33,7 +33,7 @@ export function NotificationActivationForm({ existingMemberId }: { existingMembe
         <input type="password" className="mt-1 w-full rounded-card border border-black/10 bg-transparent p-3 dark:border-white/10" value={code} onChange={e => setCode(e.target.value)} required maxLength={64} minLength={64} autoComplete="off" spellCheck={false} />
       </label>
       {error && <p role="alert" className="text-danger">{t('notificationPrivacy.activationError')}</p>}
-      <button disabled={busy} type="submit" className="rounded-card bg-saffron p-3 font-semibold text-white disabled:opacity-60">{busy ? t('common.loading') : t('notificationPrivacy.activate')}</button>
+      <button disabled={busy} type="submit" className="rounded-card bg-saffron p-3 font-semibold text-[#2b2118] disabled:opacity-60">{busy ? t('common.loading') : t('notificationPrivacy.activate')}</button>
     </form>
   );
 }

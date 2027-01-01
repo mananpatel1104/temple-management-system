@@ -9,6 +9,8 @@ import {
 } from 'react';
 import { APP_CONFIG, type SupportedTheme } from '@config/app.config';
 
+import { readFontScale, saveFontScale, type FontScale } from './appearanceModel';
+
 const THEME_STORAGE_KEY = 'ssm.theme';
 
 type ResolvedTheme = 'light' | 'dark';
@@ -19,6 +21,8 @@ interface ThemeContextValue {
   /** The theme actually applied to the DOM ('system' resolved to light/dark). */
   resolvedTheme: ResolvedTheme;
   setTheme: (theme: SupportedTheme) => void;
+  fontScale: FontScale;
+  setFontScale: (scale: FontScale) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -32,7 +36,8 @@ function getSystemTheme(): ResolvedTheme {
 
 function readStoredTheme(): SupportedTheme {
   if (typeof window === 'undefined') return APP_CONFIG.defaultTheme;
-  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  let stored: string | null = null;
+  try { stored = window.localStorage.getItem(THEME_STORAGE_KEY); } catch { /* storage may be unavailable */ }
   if (stored === 'light' || stored === 'dark' || stored === 'system') {
     return stored;
   }
@@ -46,6 +51,14 @@ function readStoredTheme(): SupportedTheme {
  * custom-property tokens in src/styles/themes/.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [fontScale, setFontScale] = useState<FontScale>(() => {
+    try { return readFontScale(typeof window === 'undefined' ? undefined : window.localStorage); }
+    catch { return 'base'; }
+  });
+  useEffect(() => {
+    document.documentElement.setAttribute('data-font-scale', fontScale);
+    try { saveFontScale(window.localStorage, fontScale); } catch { /* browser storage blocked */ }
+  }, [fontScale]);
   const [theme, setThemeState] = useState<SupportedTheme>(readStoredTheme);
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
     theme === 'system' ? getSystemTheme() : theme,
@@ -61,7 +74,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const resolved = theme === 'system' ? getSystemTheme() : theme;
     setResolvedTheme(resolved);
     applyToDocument(resolved);
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    try { window.localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* preference remains active */ }
   }, [theme, applyToDocument]);
 
   useEffect(() => {
@@ -81,8 +94,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ theme, resolvedTheme, setTheme }),
-    [theme, resolvedTheme, setTheme],
+    () => ({ theme, resolvedTheme, setTheme, fontScale, setFontScale }),
+    [theme, resolvedTheme, setTheme, fontScale],
   );
 
   return (

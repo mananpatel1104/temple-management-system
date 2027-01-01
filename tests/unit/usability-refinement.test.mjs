@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+const source=p=>readFile(new URL(p,import.meta.url),'utf8');
+test('refinement migration adds optional names, snapshots actors, and keeps public results free of attribution',async()=>{
+ const sql=await source('../../supabase/migrations/0020_usability_and_audit_names.sql');
+ assert.match(sql,/thal_family_versions ADD COLUMN display_name text/);
+ assert.match(sql,/thal_meal_overrides ADD COLUMN display_name text/);
+ assert.match(sql,/WHEN p_input \? 'displayName' THEN excluded.display_name WHEN thal_meal_overrides.replacement_name=excluded.replacement_name THEN thal_meal_overrides.display_name ELSE NULL END/);
+ assert.match(sql,/ELSE temple_private.thal_family_on\(v_family,v_today\)->>'display_name'/);
+ assert.equal((sql.match(/CREATE TRIGGER capture_actor_name BEFORE INSERT ON/g)||[]).length,4);
+ assert.match(sql,/NEW.actor_name:=temple_private.audit_member_name\(NEW.actor_member_id\)/);
+ assert.match(sql,/CASE WHEN p_action='manage_list' THEN jsonb_build_object\([\s\S]*?'created_by_name'[\s\S]*?ELSE '\{\}'::jsonb END/);
+ assert.match(sql,/IF p_action='manage_list' AND NOT v_manage/);
+ assert.match(sql,/IF NOT v_manage OR v_member IS NULL THEN RAISE EXCEPTION 'access_denied'/);
+ assert.match(sql,/IF p_action='manage_asset' THEN[\s\S]*?state='pending'/);
+ assert.match(sql,/v_old.state='archived' AND v_kind IN \('album','photo','video'\)/);
+ assert.match(sql,/v_old.state='pending' OR \(p_action='restore' AND v_old.state<>'archived'\)/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION public.thal_preview[\s\S]*?FROM PUBLIC,anon,authenticated/);
+ assert.doesNotMatch(sql,/DROP TABLE|DISABLE ROW LEVEL SECURITY|DELETE FROM temple_private.content_records/);
+});
+test('Home removes duplicate Thal and manager modules but keeps distinct authorized service links',async()=>{
+ const code=(await source('../../src/modules/temple-content/serviceAccess.ts')).replace(/^import .*;\s*$/gm,'');
+ const js=ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const {homeServiceTiles}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+ const tile=path=>({path});
+ assert.deepEqual(homeServiceTiles(['/thal','/money','/administrator','/content-admin','/content-admin?kind=photo','/sabha?tab=yuva'].map(tile)).map(x=>x.path),['/money','/administrator','/sabha?tab=yuva']);
+ assert.deepEqual(homeServiceTiles(['/thal','/content-admin?kind=album','/content-admin'].map(tile)).map(x=>x.path),['/content-admin?kind=album']);
+ assert.deepEqual(homeServiceTiles(['/thal'].map(tile)),[]);
+});

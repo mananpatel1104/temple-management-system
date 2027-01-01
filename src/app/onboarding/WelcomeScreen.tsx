@@ -53,7 +53,7 @@ export function WelcomeScreen() {
       />
 
       <div className="space-y-1">
-        <p className="text-app-xl font-bold text-saffron">
+        <p className="text-app-xl font-bold text-saffron-text">
           {t('app.greeting')}
         </p>
         <h1 className="text-app-lg font-semibold text-text-primary">
@@ -77,10 +77,10 @@ export function WelcomeScreen() {
               role="radio"
               aria-checked={selected === option.code}
               onClick={() => setSelected(option.code)}
-              className={`mb-3 w-full rounded-card border px-4 py-3 text-app-base transition-colors last:mb-0 ${
+              className={`mb-3 w-full rounded-2xl border px-4 py-3 text-app-base transition-colors last:mb-0 ${
                 selected === option.code
-                  ? 'border-saffron bg-cream text-text-primary dark:bg-surface-dark'
-                  : 'border-black/10 text-text-secondary dark:border-white/10'
+                  ? 'border-saffron bg-saffron/15 font-semibold text-text-primary'
+                  : 'border-black/10 bg-surface-light text-text-secondary hover:border-saffron/40 dark:border-white/10'
               }`}
             >
               {option.nativeName}
@@ -92,7 +92,7 @@ export function WelcomeScreen() {
       <button
         type="button"
         onClick={handleContinue}
-        className="w-full max-w-xs rounded-card bg-saffron px-6 py-3 text-app-base font-semibold text-white shadow-[var(--shadow-card)]"
+        className="ssm-primary w-full max-w-xs rounded-2xl px-6 py-3 text-app-base shadow-[var(--shadow-card)]"
       >
         {t('welcome.continue')}
       </button>

@@ -21,7 +21,7 @@ export function NotificationCard({ notification, onSelect, disabled }: Notificat
       className={`flex w-full items-start gap-3 rounded-card border p-4 text-left shadow-[var(--shadow-card)] ${
         isUnread
           ? 'border-saffron/40 bg-saffron/5 dark:border-saffron/30 dark:bg-saffron/10'
-          : 'border-black/10 bg-surface-light dark:border-white/10 dark:bg-surface-dark'
+          : 'border-black/10 bg-surface-light dark:border-white/10'
       }`}
     >
       <span

@@ -35,7 +35,7 @@ export function WatchLiveSection({ variant, status }: WatchLiveSectionProps) {
   };
 
   return (
-    <section className="rounded-card border border-black/10 bg-surface-light p-4 shadow-[var(--shadow-card)] dark:border-white/10 dark:bg-surface-dark">
+    <section className="rounded-card border border-black/10 bg-surface-light p-4 shadow-[var(--shadow-card)] dark:border-white/10">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-app-base font-semibold text-text-primary">
           {variant === 'darshan' ? t('liveDarshan.darshan.title') : t('liveDarshan.katha.title')}
@@ -76,7 +76,7 @@ export function WatchLiveSection({ variant, status }: WatchLiveSectionProps) {
         <button
           type="button"
           onClick={handleWatchLive}
-          className="w-full rounded-card bg-saffron px-4 py-3 text-center text-app-base font-semibold text-white"
+          className="w-full rounded-card bg-saffron px-4 py-3 text-center text-app-base font-semibold text-[#2b2118]"
         >
           {t('liveDarshan.watchLive')}
         </button>

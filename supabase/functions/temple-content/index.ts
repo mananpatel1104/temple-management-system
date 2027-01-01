@@ -64,13 +64,18 @@ Deno.serve(async req=>{
   if(action==='list'||action==='manage_list'){
    if(b.offset!==undefined&&!integer(b.offset,0,100000)||b.year!==undefined&&b.year!==null&&!integer(b.year,1900,2200)||b.parentId&&!uuid(b.parentId)||b.search!==undefined&&!str(b.search,150))return jsonError('invalid_input');
    if(b.from&&!date(b.from)||b.to&&!date(b.to)||b.category&&!str(b.category,80))return jsonError('invalid_input');
+   if(b.state!==undefined&&(action!=='manage_list'||!['active','archived'].includes(b.state)))return jsonError('invalid_input');
+   if(b.state!==undefined)input.state=b.state;
    Object.assign(input,{offset:b.offset??0,year:b.year??null,parentId:b.parentId??null,search:b.search??'',from:b.from??null,to:b.to??null,category:b.category??null});
+  }else if(action==='history'){
+   if(!uuid(b.id)||b.offset!==undefined&&!integer(b.offset,0,100000))return jsonError('invalid_input');
+   Object.assign(input,{id:b.id,offset:b.offset??0});
   }else if(['attendance_list','attendance_save'].includes(action)){
    if(kind!=='ladies'||!uuid(b.id)||action==='attendance_save'&&(!date(b.date)||!integer(b.count,0,10000)))return jsonError('invalid_input');
    Object.assign(input,{id:b.id,date:b.date,count:b.count});
-  }else if(['create','edit','archive','restore','finalize','asset'].includes(action)){
+  }else if(['create','edit','archive','restore','finalize','asset','manage_asset'].includes(action)){
    if(!uuid(b.id))return jsonError('invalid_input');input.id=b.id;
-   if(!['create','asset'].includes(action)){if(!integer(b.revision,1,2147483646))return jsonError('invalid_input');input.revision=b.revision;}
+   if(!['create','asset','manage_asset'].includes(action)){if(!integer(b.revision,1,2147483646))return jsonError('invalid_input');input.revision=b.revision;}
    if(['create','edit'].includes(action)){
     if(!str(b.title,150)||!b.title.trim()||b.date&&!date(b.date)||(['album','photo','video','darshan','festival','event','panchang','calendar_doc','ladies','yuva','yuva_recording'].includes(kind)&&!date(b.date)))return jsonError('invalid_input');
     const d=validatedDetails(kind,b.details??{});if(!d)return jsonError('invalid_input');
@@ -84,7 +89,7 @@ Deno.serve(async req=>{
   }else if(!['access','usage'].includes(action))return jsonError('invalid_action');
   const {data,error}=await admin.rpc('temple_content_preview',{p_actor:actor,p_session:session,p_mfa:mfa,p_action:action,p_input:input});
   if(error)return error.code==='42501'?jsonError('access_denied','403'):safe.has(error.message)?jsonError(error.message,'409'):jsonError('request_unavailable','500');
-  if(action==='asset'){
+  if(action==='asset'||action==='manage_asset'){
    if(b.download===true&&!data.download)return jsonError('access_denied','403');
    const {data:asset,error:e}=await admin.storage.from('temple-content').createSignedUrl(data.path,300,b.download===true?{download:true}:undefined);
    return e||!asset?jsonError('asset_unavailable','500'):jsonSuccess({url:asset.signedUrl,mime:data.mime});

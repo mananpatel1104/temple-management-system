@@ -1,11 +1,13 @@
 import {functionsClient} from '@shared/lib/functionsClient';
 import {getVerifiedAuthClient} from '@modules/auth/verified/verifiedAuthClient';
 import {optimizeGalleryImage} from '@modules/gallery/utils/imageOptimizer';
-import type {Access,ContentList,ContentRecord,Kind} from './contentModel';
+import type {Access,ContentHistory,ContentList,ContentRecord,Kind} from './contentModel';
 export const contentApi={
  access:(token:string)=>functionsClient.post<Access>('temple-content',{action:'access'},token),
- list:(kind:Kind,options:{offset?:number;search?:string;year?:number|null;parentId?:string|null;from?:string;to?:string;category?:string}={},token?:string,manage=false)=>functionsClient.post<ContentList>('temple-content',{action:manage?'manage_list':'list',kind,...options},token),
+ list:(kind:Kind,options:{offset?:number;search?:string;year?:number|null;parentId?:string|null;from?:string;to?:string;category?:string;state?:'active'|'archived'}={},token?:string,manage=false)=>functionsClient.post<ContentList>('temple-content',{action:manage?'manage_list':'list',kind,...options},token),
  asset:(record:ContentRecord,download=false)=>functionsClient.post<{url:string;mime:string}>('temple-content',{action:'asset',kind:record.kind,id:record.id,download}),
+ manageAsset:(token:string,record:ContentRecord)=>functionsClient.post<{url:string;mime:string}>('temple-content',{action:'manage_asset',kind:record.kind,id:record.id},token),
+ history:(token:string,record:ContentRecord,offset:number)=>functionsClient.post<ContentHistory>('temple-content',{action:'history',kind:record.kind,id:record.id,offset},token),
  write:(token:string,input:Record<string,unknown>)=>functionsClient.post<{record:ContentRecord;upload?:{path:string;token:string}}>('temple-content',input,token),
  usage:(token:string,kind:Kind)=>functionsClient.post<{storedBytes:number;budgetBytes:number}>('temple-content',{action:'usage',kind},token),
 };

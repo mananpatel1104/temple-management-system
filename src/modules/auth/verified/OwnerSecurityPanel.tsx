@@ -113,11 +113,11 @@ export function OwnerSecurityPanel({ session }: { session: Session }) {
           </>}
           {(enrollment || (!result.mfaVerified && factors.length > 0)) && <form onSubmit={verify} className="space-y-3">
             {!enrollment && <label className="block text-app-sm">{t('owner.factor')}
-              <select className="mt-1 w-full rounded-lg border border-black/15 bg-surface-light p-2 dark:bg-surface-dark" value={factorId} onChange={e => setFactorId(e.target.value)}>
+              <select className="mt-1 w-full rounded-lg border border-black/15 bg-surface-light p-2" value={factorId} onChange={e => setFactorId(e.target.value)}>
                 {factors.map((factor, index) => <option key={factor.id} value={factor.id}>{factor.friendly_name || (index + 1)}</option>)}
               </select></label>}
             <label className="block text-app-sm">{t('owner.code')}
-              <input className="mt-1 w-full rounded-lg border border-black/15 bg-surface-light px-4 py-3 dark:bg-surface-dark" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} pattern="[0-9]{6}" required />
+              <input className="mt-1 w-full rounded-lg border border-black/15 bg-surface-light px-4 py-3" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} pattern="[0-9]{6}" required />
             </label>
             <button className={button} disabled={busy || code.length !== 6}>{t('owner.verify')}</button>
           </form>}

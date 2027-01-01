@@ -12,12 +12,12 @@ import { permissionLabels } from './permissionLabels';
 
 type Member = { member_id: string; full_name: string; account_status: 'active' | 'locked' | 'suspended'; permissions: string[] };
 type Directory = { members: Member[]; total: number; catalog: string[] };
-type Entry = { change_id: number; actor_member_id: string; target_member_id: string; permission_key: string; action: 'grant' | 'revoke'; changed_at: string };
+type Entry = { change_id: number; actor_member_id: string; actor_name?:string|null; target_name?:string|null; target_member_id: string; permission_key: string; action: 'grant' | 'revoke'; changed_at: string };
 type History = { entries: Entry[]; total: number };
 type LoadResult = { key: string; data?: Directory | History; denied?: boolean };
-const btn = 'rounded-xl border border-black/15 px-4 py-2.5 text-app-sm font-semibold dark:border-white/15 disabled:opacity-50';
+const btn = 'ssm-btn';
 const panel = 'ssm-card';
-const input = 'w-full rounded-xl border border-black/15 bg-surface-light px-4 py-3 text-text-primary dark:border-white/15 dark:bg-surface-dark';
+const input = 'ssm-input';
 
 function PermissionWorkspace({ token }: { token: string }) {
   const { t, language } = useLanguage();
@@ -128,7 +128,7 @@ function PermissionWorkspace({ token }: { token: string }) {
           {history.entries.length===0 && <p className="text-text-secondary">{t('admin.noHistory')}</p>}
           {history.entries.map(entry => <div key={entry.change_id} className="flex flex-wrap items-start justify-between gap-2 border-b border-black/10 pb-3 dark:border-white/10">
             <div><p className="font-semibold">{t(entry.action==='grant'?'admin.granted':'admin.revoked')} · {permissionLabels[entry.permission_key]?t(permissionLabels[entry.permission_key]!):entry.permission_key}</p>
-              <p className="text-app-sm text-text-secondary">{entry.actor_member_id} → {entry.target_member_id}</p></div>
+              <p className="text-app-sm text-text-secondary">{entry.actor_name??entry.actor_member_id} → {entry.target_name??entry.target_member_id}</p></div>
             <time dateTime={entry.changed_at} className="text-app-sm text-text-secondary">{new Date(entry.changed_at).toLocaleString(language,{timeZone:'Asia/Kolkata'})}</time>
           </div>)}
         </section>}

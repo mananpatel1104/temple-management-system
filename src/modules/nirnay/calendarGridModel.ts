@@ -31,3 +31,13 @@ export async function loadCalendarMonth(month:string,list:CalendarList){
  const rows=(await Promise.all([fetchKind('event'),fetchKind('festival')])).flat();
  return [...new Map(rows.map(r=>[r.id,r])).values()];
 }
+
+
+// Preserve only a successful public result for the same month during a refresh.
+// Offline data, another month's result and failed requests must not appear as current.
+export type CalendarMonthResult={month:string;retry:number;records:ContentRecord[];failed:boolean};
+export function calendarMonthView(result:CalendarMonthResult|null,month:string,retry:number,offline:boolean){
+ const current=!offline&&result?.month===month&&(result.retry===retry||!result.failed)?result:null;
+ return {records:current?.records??[],offline,loading:!offline&&!current,
+  refreshing:!!current&&current.retry!==retry,failed:current?.failed??false};
+}

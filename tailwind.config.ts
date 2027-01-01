@@ -25,6 +25,7 @@ const config: Config = {
     extend: {
       colors: {
         saffron: 'rgb(var(--color-saffron) / <alpha-value>)',
+        'saffron-text': 'rgb(var(--color-saffron-text) / <alpha-value>)',
         golden: 'rgb(var(--color-golden) / <alpha-value>)',
         cream: 'rgb(var(--color-cream) / <alpha-value>)',
         'surface-light': 'rgb(var(--color-surface-light) / <alpha-value>)',

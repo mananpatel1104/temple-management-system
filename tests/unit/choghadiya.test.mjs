@@ -54,3 +54,29 @@ test('printed weekday exceptions are respected even during the following night; 
  assert.ok(m.choghadiyaSchedule('2000-01-01',m.heranjLocation));
  assert.equal(m.indiaDateAt(m.solarTimes('2027-06-21',{latitude:28,longitude:97}).sunrise),'2027-06-21');
 });
+
+test('compact Choghadiya labels preserve previous-night, next-day and rounded midnight dates',()=>{
+ const clock=n=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'}).format(n);
+ const dateLabel=m.indiaDateAt;
+ const period=(a,b)=>({start:ms(a),end:ms(b)});
+ const label=(a,b,base)=>m.compactPeriodRange(period(a,b),base,clock,dateLabel);
+ assert.equal(label('2027-01-01T08:00:00','2027-01-01T09:30:00','2027-01-01'),'08:00 – 09:30');
+ assert.equal(label('2026-12-31T23:10:00','2027-01-01T00:40:00','2027-01-01'),'23:10 (2026-12-31) – 00:40');
+ assert.equal(label('2026-12-31T23:10:00','2027-01-01T00:40:00','2026-12-31'),'23:10 – 00:40 (2027-01-01)');
+ assert.equal(label('2027-01-01T01:00:00','2027-01-01T02:30:00','2026-12-31'),'01:00 – 02:30 (2027-01-01)');
+ assert.equal(label('2026-12-31T22:30:00','2026-12-31T23:59:40','2026-12-31'),'22:30 – 00:00 (2027-01-01)');
+});
+
+test('optimized live clock wakes at exact period end and IST midnight, and resyncs after sleep',()=>{
+ const loc=m.heranjLocation;
+ const day=m.choghadiyaSchedule('2027-01-01',loc);
+ const boundary=day.day[0].end;
+ assert.equal(m.nextChoghadiyaWake(boundary-1,loc),boundary);
+ assert.equal(m.nextChoghadiyaWake(day.sunrise-10,loc),day.sunrise);
+ assert.equal(m.nextChoghadiyaWake(day.sunset-15,loc),day.sunset);
+ const midnight=ms('2027-01-02T00:00:00');
+ assert.equal(m.nextChoghadiyaWake(midnight-9,loc),midnight);
+ assert.equal(m.nextChoghadiyaWake(midnight-9,null),midnight);
+ assert.equal(m.nextChoghadiyaWake(day.day[0].start+500,loc),day.day[0].start+30500);
+ assert.ok(m.nextChoghadiyaWake(boundary,loc)>boundary);
+});

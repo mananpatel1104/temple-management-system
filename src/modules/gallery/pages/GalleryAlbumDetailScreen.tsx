@@ -113,7 +113,7 @@ export function GalleryAlbumDetailScreen() {
                   type="button"
                   onClick={() => setShowUploadDialog(true)}
                   disabled={isOffline}
-                  className="rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-white disabled:opacity-60"
+                  className="rounded-card bg-saffron px-4 py-2 text-app-base font-semibold text-[#2b2118] disabled:opacity-60"
                 >
                   {t('gallery.uploadPhoto')}
                 </button>

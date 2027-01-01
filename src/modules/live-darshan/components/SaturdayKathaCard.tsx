@@ -20,7 +20,7 @@ export function SaturdayKathaCard({ schedule }: SaturdayKathaCardProps) {
   const hasDetails = Boolean(schedule?.event_date || schedule?.event_time || schedule?.venue);
 
   return (
-    <section className="rounded-card border border-black/10 bg-surface-light p-4 shadow-[var(--shadow-card)] dark:border-white/10 dark:bg-surface-dark">
+    <section className="rounded-card border border-black/10 bg-surface-light p-4 shadow-[var(--shadow-card)] dark:border-white/10">
       <h2 className="mb-2 text-app-base font-semibold text-text-primary">{t('liveDarshan.saturdayKatha.title')}</h2>
       {hasDetails && schedule ? (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-app-sm text-text-secondary">

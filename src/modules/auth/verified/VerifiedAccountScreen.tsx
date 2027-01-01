@@ -12,9 +12,9 @@ import { ThalShortcut } from '@modules/daily-thal/components/ThalShortcut';
 import { MyPermissionSummary } from '@modules/admin/verified/MyPermissionSummary';
 import { OwnerSecurityPanel } from './OwnerSecurityPanel';
 
-const field = 'w-full rounded-xl border border-black/15 bg-surface-light px-4 py-3 text-text-primary dark:border-white/15 dark:bg-surface-dark';
-const primary = 'w-full rounded-xl bg-saffron px-4 py-3 font-semibold text-white disabled:opacity-50';
-const secondary = 'w-full rounded-xl border border-black/15 px-4 py-3 text-text-primary dark:border-white/15 disabled:opacity-50';
+const field = 'ssm-input';
+const primary = 'ssm-primary w-full py-3';
+const secondary = 'ssm-btn w-full py-3';
 type Mode = 'login' | 'register' | 'forgot';
 type ProfileState = { userId: string; profile: VerifiedProfile | null; failed: boolean };
 
@@ -128,7 +128,7 @@ export function VerifiedAccountScreen() {
         <h1 className="text-app-xl font-bold text-text-primary">{t('verified.title')}</h1>
         <p className="mt-2 text-app-sm text-text-secondary">{t(isProduction?'verified.production':'verified.preview')}</p>
       </div>
-      <div className="space-y-4 rounded-3xl border border-black/10 bg-surface-light p-5 shadow-sm dark:border-white/10 dark:bg-surface-dark">
+      <div className="ssm-card space-y-4 p-5">
         {!ready ? <p role="status">{t('common.loading')}</p>
           : recoveryAttempt ? (
             recoveryAuthorized && session ? (

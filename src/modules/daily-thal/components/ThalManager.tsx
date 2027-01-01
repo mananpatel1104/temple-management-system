@@ -7,17 +7,19 @@ type Write=(input:Record<string,unknown>)=>Promise<boolean>;
 function FamilyForm({family,write,busy,onClose}:{family:ThalFamily|null;write:Write;busy:boolean;onClose:()=>void}) {
   const {t}=useLanguage();
   const [name,setName]=useState(family?.family_name??'');
+  const [alias,setAlias]=useState(family?.display_name??'');
   const [contact,setContact]=useState(family?.contact_name??'');
   const [mobile,setMobile]=useState(family?.mobile??'');
   const [alt,setAlt]=useState(family?.alternate_mobile??'');
   const [active,setActive]=useState(family?.active??true);
   const submit=async(e:FormEvent)=>{
     e.preventDefault();
-    if(await write({action:'family_save',familyId:family?.family_id??null,familyName:name,contactName:contact,mobile,alternateMobile:alt,active}))onClose();
+    if(await write({action:'family_save',familyId:family?.family_id??null,familyName:name,displayName:alias,contactName:contact,mobile,alternateMobile:alt,active}))onClose();
   };
   return <form data-protect-draft className={thalPanel+' space-y-3'} onSubmit={e=>void submit(e)}>
     <h3 className="font-bold">{t(family?'thalModule.editFamily':'thalModule.addFamily')}</h3>
     <label className="block text-app-sm">{t('thalModule.familyName')}<input className={thalField} required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>
+    <label className="block text-app-sm">{t('refinement.familiarName')}<input className={thalField} maxLength={80} value={alias} onChange={e=>setAlias(e.target.value)}/><span className="text-xs text-text-secondary">{t('refinement.familiarHelp')}</span></label>
     <label className="block text-app-sm">{t('thalModule.contactName')}<input className={thalField} required maxLength={100} value={contact} onChange={e=>setContact(e.target.value)}/></label>
     <label className="block text-app-sm">{t('thalModule.mobile')}<input className={thalField} required type="tel" maxLength={32} value={mobile} onChange={e=>setMobile(e.target.value)}/></label>
     <label className="block text-app-sm">{t('thalModule.alternate')}<input className={thalField} type="tel" maxLength={32} value={alt} onChange={e=>setAlt(e.target.value)}/></label>
@@ -49,7 +51,7 @@ export function ThalFamilies({data,write,busy}:{data:ThalData;write:Write;busy:b
   const {t}=useLanguage();
   const [editing,setEditing]=useState<ThalFamily|null|undefined>(undefined);
   const [search,setSearch]=useState('');
-  const families=(data.families??[]).filter(f=>[f.family_name,f.contact_name,f.mobile].some(v=>v.toLowerCase().includes(search.toLowerCase())))
+  const families=(data.families??[]).filter(f=>[f.family_name,f.display_name??'',f.contact_name,f.mobile].some(v=>v.toLowerCase().includes(search.toLowerCase())))
     .sort((a,b)=>a.family_name.localeCompare(b.family_name));
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold text-app-lg">{t('thalModule.families')}</h2><button className={thalButton+' bg-saffron/10'} disabled={busy} onClick={()=>setEditing(null)}>{t('thalModule.addFamily')}</button></div>
@@ -58,7 +60,7 @@ export function ThalFamilies({data,write,busy}:{data:ThalData;write:Write;busy:b
     {families.length===0&&<p className="text-text-secondary">{t('thalModule.noFamilies')}</p>}
     <div className="grid items-start gap-3 lg:grid-cols-2">
       {families.map(f=><article key={f.family_id} className={thalPanel+' space-y-3'}>
-        <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-semibold">{f.family_name}</h3><p className="text-app-sm text-text-secondary">{f.contact_name} · {t(f.active?'thalModule.active':'thalModule.inactive')}</p></div>
+        <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-semibold">{f.family_name}</h3>{f.display_name&&<p className="text-app-sm font-medium">{t('refinement.familiarName')}: {f.display_name}</p>}<p className="text-app-sm text-text-secondary">{f.contact_name} · {t(f.active?'thalModule.active':'thalModule.inactive')}</p></div>
           <button className={thalButton} disabled={busy} onClick={()=>{setEditing(f);window.scrollTo({top:0,behavior:'smooth'});}}>{t('common.edit')}</button></div>
         <div className="flex flex-wrap gap-2"><CallNumber number={f.mobile}/>{f.alternate_mobile&&<CallNumber number={f.alternate_mobile}/>}</div>
         {data.is_owner&&<FamilyLinks family={f} data={data} write={write} busy={busy}/>}
@@ -76,7 +78,7 @@ function RosterRow({day,family,families,write,busy}:{day:number;family:string|nu
       <span className="w-8 shrink-0 font-bold tabular-nums">{day}</span>
       <select className={thalField+' min-w-0'} aria-label={t('thalModule.calendarDay')+' '+day} value={value} onChange={e=>setValue(e.target.value)}>
         <option value="">{t('thalModule.unassigned')}</option>
-        {families.filter(f=>f.active||f.family_id===family).map(f=><option key={f.family_id} value={f.family_id}>{f.family_name}</option>)}
+        {families.filter(f=>f.active||f.family_id===family).map(f=><option key={f.family_id} value={f.family_id}>{f.family_name}{f.display_name?' · '+f.display_name:''}</option>)}
       </select>
     </label>
     <button className={thalButton} disabled={busy||value===(family??'')}>{t('common.save')}</button>

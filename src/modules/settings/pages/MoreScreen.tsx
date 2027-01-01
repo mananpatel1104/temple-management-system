@@ -3,6 +3,8 @@ import { PolicyLinks } from '@app/legal/PolicyLinks';
 import {templeContentPreview} from '@config/env';
 import {useVerifiedSession} from '@modules/daily-thal/hooks/useVerifiedSession';
 import {TempleLinks} from '@modules/temple-content/TempleHome';
+import { fontScales } from '@app/providers/appearanceModel';
+import type { TranslationKey } from '@i18n/i18n.config';
 import { useTheme } from '@app/providers/ThemeProvider';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -22,6 +24,7 @@ import { ApiError } from '@shared/lib/functionsClient';
  * picker — a devotee looking for Hindi needs to recognise "हिन्दी"
  * regardless of which language the interface currently happens to be in.
  */
+const fontSizeLabels = { sm: 'settings.fontSmall', base: 'settings.fontNormal', lg: 'settings.fontLarge', xl: 'settings.fontExtraLarge' } as const satisfies Record<string, TranslationKey>;
 const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   gu: 'ગુજરાતી',
   hi: 'हिन्दी',
@@ -48,7 +51,7 @@ const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
  */
 export function MoreScreen() {
   const { language, setLanguage, t } = useLanguage();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, fontScale, setFontScale } = useTheme();
   const { member, editorSession, isEditorMode, hasPermission, exitEditorMode, logout } = useAuth();
   const navigate = useNavigate();
   const {session}=useVerifiedSession();
@@ -180,24 +183,23 @@ export function MoreScreen() {
           {t('settings.changeLanguage')}
         </h2>
         <div
-          role="radiogroup"
+          role="group"
           aria-label={t('settings.changeLanguage')}
-          className="grid grid-cols-3 gap-2"
+          className="grid grid-cols-1 xs:grid-cols-3 gap-2"
         >
           {APP_CONFIG.supportedLanguages.map((code) => (
             <button
               key={code}
               type="button"
-              role="radio"
-              aria-checked={language === code}
+              aria-pressed={language === code}
               onClick={() => setLanguage(code)}
-              className={`w-full rounded-card border px-4 py-3 text-left text-app-base transition-colors ${
+              className={`w-full rounded-xl border px-3 py-3 text-center text-app-sm font-medium transition-colors ${
                 language === code
-                  ? 'border-saffron bg-surface-light text-text-primary dark:bg-surface-light/10'
+                  ? 'border-saffron bg-saffron/15 font-semibold text-text-primary'
                   : 'border-black/10 text-text-secondary dark:border-white/10'
               }`}
             >
-              {LANGUAGE_NAMES[code]}
+              {language === code && <span aria-hidden="true">✓ </span>}{LANGUAGE_NAMES[code]}
             </button>
           ))}
         </div>
@@ -205,13 +207,26 @@ export function MoreScreen() {
 
       <div className="ssm-card">
         <h2 className="mb-3 text-app-base font-bold text-text-primary">{t('settings.appearance')}</h2>
-        <div role="radiogroup" aria-label={t('settings.appearance')} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div role="group" aria-label={t('settings.appearance')} className="grid grid-cols-1 gap-2 xs:grid-cols-3">
           {APP_CONFIG.supportedThemes.map(option => (
-            <button key={option} type="button" role="radio" aria-checked={theme === option} onClick={() => setTheme(option)}
+            <button key={option} type="button" aria-pressed={theme === option} onClick={() => setTheme(option)}
               className={`rounded-xl border px-4 py-3 text-app-sm font-medium ${theme === option ? 'border-saffron bg-saffron/15 text-text-primary' : 'border-black/10 text-text-secondary hover:bg-cream dark:border-white/10'}`}>
-              {t(option === 'light' ? 'settings.themeLight' : option === 'dark' ? 'settings.themeDark' : 'settings.themeSystem')}
+              {theme === option && <span aria-hidden="true">✓ </span>}{t(option === 'light' ? 'settings.themeLight' : option === 'dark' ? 'settings.themeDark' : 'settings.themeSystem')}
             </button>
           ))}
+        </div>
+        <div className="mt-4 border-t border-black/10 pt-4 dark:border-white/10">
+          <h3 className="mb-2 font-semibold">{t('settings.fontSize')}</h3>
+          <div role="group" aria-label={t('settings.fontSize')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {fontScales.map((scale, i) => (
+              <button key={scale} type="button" aria-pressed={fontScale === scale}
+                onClick={() => setFontScale(scale)}
+                className={'ssm-btn flex-col min-w-0 !px-2 '+(fontScale === scale?'!border-saffron !bg-saffron/15':'')}>
+                <span aria-hidden="true" className={['text-sm','text-base','text-lg','text-xl'][i]}>{['A−','A','A+','A++'][i]}</span>
+                <span className="text-app-sm break-words">{t(fontSizeLabels[scale])}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <section className="ssm-card" aria-labelledby="about-app-title">

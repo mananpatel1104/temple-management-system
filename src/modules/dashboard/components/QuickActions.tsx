@@ -112,7 +112,7 @@ export function QuickActions() {
               disabled={!enabled}
               aria-disabled={!enabled}
               onClick={enabled ? () => navigate(action.path as string) : undefined}
-              className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-black/10 bg-surface-light p-3 text-app-sm dark:border-white/10 dark:bg-surface-dark ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-black/10 bg-surface-light p-3 text-app-sm dark:border-white/10 ${
                 enabled ? 'text-text-primary shadow-sm hover:border-saffron/50 hover:bg-cream/50' : 'text-text-secondary'
               }`}
             >

@@ -55,7 +55,7 @@ export function CreateAlbumDialog({ albumType, sessionToken, onClose, onCreated 
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-card bg-surface-light p-6 shadow-[var(--shadow-card-elevated)] dark:bg-surface-dark"
+        className="w-full max-w-sm rounded-card bg-surface-light p-6 shadow-[var(--shadow-card-elevated)]"
       >
         <h2 className="mb-4 text-center text-app-lg font-semibold text-text-primary">{t('gallery.createAlbum')}</h2>
 
@@ -99,7 +99,7 @@ export function CreateAlbumDialog({ albumType, sessionToken, onClose, onCreated 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 rounded-card bg-saffron px-4 py-3 text-app-base font-semibold text-white disabled:opacity-60"
+            className="flex-1 rounded-card bg-saffron px-4 py-3 text-app-base font-semibold text-[#2b2118] disabled:opacity-60"
           >
             {isSubmitting ? t('common.loading') : t('common.save')}
           </button>

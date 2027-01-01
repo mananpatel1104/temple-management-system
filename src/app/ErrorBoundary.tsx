@@ -48,7 +48,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   private currentLanguage(): SupportedLanguage {
     if (typeof window === 'undefined') return APP_CONFIG.defaultLanguage;
-    const stored = window.localStorage.getItem('ssm.language');
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem('ssm.language'); } catch { /* use default copy */ }
     if (stored && (APP_CONFIG.supportedLanguages as readonly string[]).includes(stored)) {
       return stored as SupportedLanguage;
     }
@@ -67,15 +68,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const retry = resolveTranslation(language, retryKey);
 
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface-light px-4 text-center dark:bg-surface-dark">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-cream px-4 text-center">
         <p className="max-w-xs text-app-base text-text-secondary">{message}</p>
-        <button
-          type="button"
-          onClick={this.handleRetry}
-          className="rounded-card bg-saffron px-6 py-3 text-app-base font-semibold text-white shadow-[var(--shadow-card)]"
-        >
-          {retry}
-        </button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={this.handleRetry} className="ssm-primary px-6 py-3">{retry}</button>
+          <button type="button" onClick={() => window.location.reload()} className="ssm-btn px-6 py-3">
+            {resolveTranslation(language, 'common.reload')}
+          </button>
+        </div>
       </div>
     );
   }

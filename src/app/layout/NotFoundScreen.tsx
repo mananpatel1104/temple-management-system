@@ -11,13 +11,13 @@ export function NotFoundScreen() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-10 text-center">
-      <p className="text-app-xl font-bold text-saffron">{t('notFound.title')}</p>
+      <p className="text-app-xl font-bold text-saffron-text">{t('notFound.title')}</p>
       <p className="max-w-xs text-app-base text-text-secondary">
         {t('notFound.message')}
       </p>
       <Link
         to={HOME_PATH}
-        className="mt-2 rounded-card bg-saffron px-6 py-3 text-app-base font-semibold text-white shadow-[var(--shadow-card)]"
+        className="ssm-primary mt-2 rounded-2xl px-6 py-3 text-app-base shadow-[var(--shadow-card)]"
       >
         {t('notFound.backHome')}
       </Link>

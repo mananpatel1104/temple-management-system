@@ -63,7 +63,7 @@ export function KathaArchiveList({ entries, onRemove, removingId }: KathaArchive
               className={`rounded-card px-3 py-1.5 text-app-sm font-semibold ${
                 isOffline
                   ? 'cursor-not-allowed bg-black/5 text-text-secondary dark:bg-white/10'
-                  : 'bg-saffron text-white'
+                  : 'bg-saffron text-[#2b2118]'
               }`}
             >
               {t('liveDarshan.archive.watch')}
